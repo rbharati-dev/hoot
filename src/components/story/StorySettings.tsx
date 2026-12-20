@@ -14,10 +14,12 @@ export default function StorySettings({ s, profile, setProfile, uid }: { s: Stor
   const [reportErr, setReportErr] = useState(false);
   const toggle = (c: string) => void setOffLimits(story.offLimits.includes(c) ? story.offLimits.filter(x => x !== c) : [...story.offLimits, c]);
   return (
-    <section className="settings-block story-settings" aria-labelledby="ss-title">
-      <h2 id="ss-title" className="with-icon">
-        <Icon name="book" size={26} /> {s.storySettings}
-      </h2>
+    <details className="settings-block story-settings settings-fold">
+      <summary>
+        <h2 id="ss-title" className="with-icon">
+          <Icon name="book" size={26} /> {s.storySettings}
+        </h2>
+      </summary>
       <label className="field">
         <span>{s.nameQ}</span>
         <input className="text-input" maxLength={40} value={profile.name ?? ''} onChange={e => setProfile({ ...profile, name: e.target.value.slice(0, 40) })} />
@@ -88,6 +90,6 @@ export default function StorySettings({ s, profile, setProfile, uid }: { s: Stor
           )}
         </details>
       )}
-    </section>
+    </details>
   );
 }

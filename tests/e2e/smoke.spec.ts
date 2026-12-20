@@ -330,8 +330,9 @@ test('the home page lists a game, a health study, a headline and a thought, one 
   await page.goto('/');
   const list = page.getByRole('region', { name: 'Today on Hoot' });
   await expect(list.getByText('A game for you')).toBeVisible();
-  await expect(list.getByText('Walking keeps the brain young')).toBeVisible();
-  await expect(list.getByText("Today's headline")).toBeVisible();
+  // News and health live under Discover, so Today stays short.
+  await expect(list.getByText('Walking keeps the brain young')).toHaveCount(0);
+  await expect(list.getByText("Today's headline")).toHaveCount(0);
   await expect(list.getByText('A thought for today')).toBeVisible();
   // The on-this-day card is the first of the five now, not a second card here.
   await expect(page.locator('.today-block')).toHaveCount(0);
@@ -340,9 +341,6 @@ test('the home page lists a game, a health study, a headline and a thought, one 
   await expect(page.getByRole('button', { name: 'All games' }).first()).toBeVisible(); // inside the game
   await page.getByRole('button', { name: 'All games' }).first().click();
   await expect(page.locator('.game-list')).toBeVisible();
-  await page.getByRole('navigation').getByRole('button', { name: 'Today' }).first().click();
-  await list.getByRole('button', { name: /Walking keeps the brain young/ }).click();
-  await expect(page.getByRole('heading', { name: 'Health', level: 1 })).toBeVisible();
 });
 
 test('after a week of use, Hoot gently asks for support once, on the welcome screen', async ({ page }) => {

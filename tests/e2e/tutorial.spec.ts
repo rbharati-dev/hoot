@@ -139,7 +139,7 @@ test('the desktop menu shows each item with its icon and its name, life story fi
   });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  const names = ['Today', 'My Life Story', 'Tell a Story', 'Discover', 'Games', 'Settings', 'Help'];
+  const names = ['Today', 'My Story', 'Tell a Story', 'Discover', 'Games', 'Settings', 'Help'];
   await expect(nav.getByRole('button')).toHaveText(names);
   for (const name of names) await expect(nav.getByRole('button', { name }).locator('svg')).toHaveCount(1);
   await nav.getByRole('button', { name: 'Games' }).click();

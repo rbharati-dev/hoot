@@ -4,14 +4,13 @@ import type { StoryStrings } from '../../lib/story/strings-en';
 import type { Tab } from '../../App';
 
 /** News, health, memories of the years, reflections and saved things, in one place. */
-export default function Discover({ s, t, setTab }: { s: StoryStrings; t: Strings; setTab: (t: Tab) => void }) {
+export default function Discover({ s, setTab }: { s: StoryStrings; t: Strings; setTab: (t: Tab) => void }) {
   const tiles: [Tab, string, string][] = [
     ['news', s.discoverNews, 'news'],
     ['health', s.discoverHealth, 'health'],
     ['memories', s.discoverMemories, 'memories'],
     ['reflections', s.discoverReflections, 'reflections'],
     ['saved', s.discoverSaved, 'saved'],
-    ['progress', t.progress, 'progress'],
   ];
   return (
     <div className="story-page discover">

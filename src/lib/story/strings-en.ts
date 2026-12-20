@@ -4,12 +4,12 @@
 export const en = {
   // brand and navigation
   slogan: 'Your life is a story worth telling.',
-  navStory: 'Story',
-  navStoryLong: 'My Life Story',
+  navStory: 'My Story',
+  navStoryLong: 'My Story',
   navTell: 'Tell',
   navTellLong: 'Tell a Story',
   navDiscover: 'Discover',
-  navDiscoverShort: 'Explore',
+  navDiscoverShort: 'Discover',
   // greeting
   morning: 'Good morning, {n}.',
   morningNoName: 'Good morning.',
@@ -186,6 +186,8 @@ export const en = {
   lifeOf: 'The Life of {n}',
   summary_one: '1 memory, {d} of stories, a lifetime of experiences.',
   summary: '{m} memories, {d} of stories, a lifetime of experiences.',
+  moreDetails: 'Add details: chapter, year, photos and more',
+  savedWell: 'Your story is saved. Well done.',
   summaryEmpty: 'Every life has a story. Yours begins with the first memory.',
   editBookTitle: 'Change the title',
   bookTitleLabel: 'Book title',

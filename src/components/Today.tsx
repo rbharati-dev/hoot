@@ -163,8 +163,8 @@ export default function Today({ t, lang, profile, browseAll, openGames, openGame
       <ul>
         {info &&
           row('game', gameIcon(suggest.game), t.discoverGame, info[1], () => (openGame ? openGame(suggest.game) : openGames()), suggest.daysAgo === null ? t.discoverNever : suggest.daysAgo > 0 ? t.discoverPlayedAgo(suggest.daysAgo) : t.discoverFresh)}
-        {study && row('health', 'health', t.discoverHealth, study.title, openHealth, study.source, study.en)}
-        {headline && row('news', 'news', t.discoverNews, headline.title, openNews, headline.source)}
+        {!embedded && study && row('health', 'health', t.discoverHealth, study.title, openHealth, study.source, study.en)}
+        {!embedded && headline && row('news', 'news', t.discoverNews, headline.title, openNews, headline.source)}
         {thought && row('thought', 'reflections', t.discoverReflection, localized(thought, lang).title, openReflections, thought.era)}
       </ul>
       {week && (
