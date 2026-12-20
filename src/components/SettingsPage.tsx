@@ -118,8 +118,8 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
         </div>
       </section>
 
-      <details className="settings-fold">
-        <summary><h2 className="with-icon"><Icon name="person" size={28} />{t.aboutYou}</h2></summary>
+      <section>
+        <h2 className="with-icon"><Icon name="person" size={28} />{t.aboutYou}</h2>
         <div className="field-row">
           <label>
             <span>{t.bornIn}</span>
@@ -193,7 +193,7 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
           <input type="checkbox" checked={profile.hideHeavy} onChange={e => update({ hideHeavy: e.target.checked })} />
           <span>{t.hideHeavy}</span>
         </label>
-      </details>
+      </section>
 
       <details className="settings-fold">
         <summary><h2 className="with-icon"><Icon name="share" size={28} />{t.shareFeed}</h2></summary>

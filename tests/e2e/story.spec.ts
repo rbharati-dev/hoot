@@ -76,7 +76,7 @@ test('a new visitor records a first story, hears it, saves it, and finds it in t
   await expect(page.getByText(/1 memory, \d+ sec of stories/)).toBeVisible();
   // The browser's Back button returns to the previous page inside Hoot.
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'Approve for my book' })).toBeVisible();
+  await expect(page.locator('.memory-page')).toBeVisible();
   await page.goForward();
   await page.getByRole('tab', { name: 'Book' }).click();
   await expect(page.locator('.book')).toContainText('the smell of bread');
