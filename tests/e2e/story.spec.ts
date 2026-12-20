@@ -71,9 +71,13 @@ test('a new visitor records a first story, hears it, saves it, and finds it in t
   await page.locator('#mp-story-edit').fill('I remember the smell of bread in my grandmother’s kitchen.');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.getByRole('button', { name: 'Approve for my book' }).click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Life Story' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Story' }).click();
   await expect(page.getByRole('heading', { name: 'The Life of Margaret' })).toBeVisible();
   await expect(page.getByText(/1 memory, \d+ sec of stories/)).toBeVisible();
+  // The browser's Back button returns to the previous page inside Hoot.
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Approve for my book' })).toBeVisible();
+  await page.goForward();
   await page.getByRole('tab', { name: 'Book' }).click();
   await expect(page.locator('.book')).toContainText('the smell of bread');
 
@@ -120,6 +124,13 @@ test('people who would rather type can write a story, and edits keep earlier ver
   await page.getByLabel('Title (optional)').fill('Grandmother’s kitchen');
   await page.getByLabel('Your story').fill('She made bread every Saturday.');
   await page.getByRole('button', { name: 'Save my story' }).click();
+  await expect(page.getByText('Your story is saved. Well done.')).toBeVisible();
+  await expect(page.getByLabel('Title')).toHaveValue('Grandmother’s kitchen');
+  // A written story doesn't claim "0 sec" of recordings.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Story' }).click();
+  await expect(page.getByText('1 memory preserved')).toBeVisible();
+  await expect(page.getByText(/0 sec/)).toHaveCount(0);
+  await page.goBack(); // Back returns to the memory
   await expect(page.getByLabel('Title')).toHaveValue('Grandmother’s kitchen');
   await page.getByRole('button', { name: 'Edit the story' }).click();
   await page.locator('#mp-story-edit').fill('She made rye bread every Saturday morning.');
@@ -131,7 +142,16 @@ test('people who would rather type can write a story, and edits keep earlier ver
 
 test('chapters can be renamed, reordered and hidden, and empty ones deleted', async ({ page }) => {
   await newVisitor(page);
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Life Story' }).click();
+  // Chapters appear once there is a first story (before that, one clear invitation).
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Story' }).click();
+  await expect(page.locator('.chapter-card')).toHaveCount(0);
+  await expect(page.locator('.empty-story')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today' }).click();
+  await page.getByRole('button', { name: "I'd rather write" }).click();
+  await page.getByLabel('Your story').fill('My first school.');
+  await page.getByRole('button', { name: 'Save my story' }).click();
+  await expect(page.getByText('Your story is saved. Well done.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Story' }).click();
   await page.getByRole('button', { name: 'Arrange chapters' }).click();
   const second = page.locator('.chapter-card').nth(1);
   await expect(second).toContainText('Childhood and family');
@@ -163,7 +183,7 @@ test('when the microphone is refused, the page explains how to allow it and offe
 test('the story pages fit a 375px phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await newVisitor(page);
-  for (const name of ['Today', 'My Life Story', 'Tell a Story', 'Discover']) {
+  for (const name of ['Today', 'My Story', 'Tell a Story', 'Discover']) {
     await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   }

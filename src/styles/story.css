@@ -143,11 +143,19 @@
 
 /* --- Memory page --- */
 .back-link { margin: 0 0 8px; padding-left: 0; }
-.title-input { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.6rem; font-weight: 600; }
+.title-input { width: 100%; box-sizing: border-box; font-family: 'Source Serif 4', Georgia, serif; font-size: 1.6rem; font-weight: 600; }
 .mp-question { font-style: italic; }
 .mp-head p { margin: 4px 0; }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.mp-grid { display: grid; gap: 0 18px; grid-template-columns: 1fr 1fr; margin: 14px 0 26px; }
+.mp-grid { display: grid; gap: 0 18px; grid-template-columns: 1fr 1fr; align-items: start; margin: 14px 0 26px; }
+.mp-grid .field select { flex: 0 0 auto; height: 56px; }
+.mp-grid fieldset.when { margin: 0; padding: 0; border: 0; }
+.mp-grid fieldset.when legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.mp-saved { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin: 8px 0 18px; border-radius: 14px; background: var(--accent-soft); font-weight: 700; font-size: 1.1rem; }
+.mp-more { margin: 22px 0; border-top: 2px solid var(--line); padding-top: 12px; }
+.mp-more > summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+.mp-more > summary::-webkit-details-marker { display: none; }
+.mp-more[open] > summary { margin-bottom: 8px; }
 @media (max-width: 700px) { .mp-grid { grid-template-columns: 1fr; } }
 .when-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .text-input.year { width: 7.5em; }
@@ -203,9 +211,9 @@
 .tab.label-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 700; font-size: 0.98rem; cursor: pointer; }
 .tab.label-tab svg { width: 24px; height: 24px; }
 .tab.label-tab:hover { background: var(--rel); }
-.tab.label-tab.active { background: var(--accent-soft); color: var(--accent); }
-.tab.label-tab.tell-tab { background: var(--accent); color: var(--accent-ink, #fff); }
-.tab.label-tab.tell-tab.active { box-shadow: 0 0 0 3px var(--accent-soft); }
+.tab.label-tab.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.tab.label-tab.tell-tab { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.tab.label-tab.tell-tab.active { background: var(--accent); color: var(--accent-ink, #fff); box-shadow: 0 0 0 3px var(--accent-soft); }
 @media (max-width: 1180px) { .tab.label-tab { padding: 0 10px; font-size: 0.92rem; } }
 .bn-item.bn-tell svg { box-sizing: content-box; padding: 8px; margin-top: -14px; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #fff); box-shadow: 0 4px 14px rgba(150, 60, 20, 0.3); }
 .bn-item.bn-tell.active svg { box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -240,4 +248,21 @@
   body.printing-story .book-story { break-inside: avoid-page; }
   body.printing-story .no-print { display: none !important; }
   @page { margin: 22mm 20mm; @bottom-center { content: counter(page); font-family: Georgia, serif; } }
+}
+
+/* Settings: less-used groups fold away so the page stays short. */
+.settings-fold { border-top: 2px solid var(--line); padding: 6px 0; }
+.settings-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.settings-fold > summary::-webkit-details-marker { display: none; }
+.settings-fold > summary h2 { margin: 0; }
+.settings-fold > summary::after { content: '+'; font-size: 1.8rem; font-weight: 700; color: var(--accent); padding: 0 8px; }
+.settings-fold[open] > summary::after { content: '−'; }
+.settings-fold[open] > summary { margin-bottom: 10px; }
+
+/* Phones: the big "Tell my story" button sits on the first screen. */
+@media (max-width: 600px) {
+  .sh-greet { margin-bottom: 12px; }
+  .sh-greet .sh-waiting { display: none; }
+  .daily-q { padding: 20px 18px; margin-bottom: 24px; }
+  .daily-q .mic-button { width: 132px; height: 132px; }
 }

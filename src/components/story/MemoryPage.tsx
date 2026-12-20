@@ -51,6 +51,7 @@ export default function MemoryPage({
   onBack,
   onRecordMore,
   onAnswer,
+  justSaved = false,
 }: {
   s: StoryStrings;
   lang: string;
@@ -59,6 +60,7 @@ export default function MemoryPage({
   onBack: () => void;
   onRecordMore: (memoryId: string) => void;
   onAnswer: (question: string) => void;
+  justSaved?: boolean;
 }) {
   const story = useStory();
   const m = story.memories.find(x => x.id === id && !x.deleted);
@@ -129,6 +131,11 @@ export default function MemoryPage({
         <Icon name="back" size={22} /> {s.backToStory}
       </button>
 
+      {justSaved && (
+        <p className="mp-saved" role="status">
+          <Icon name="check" size={26} /> {s.savedWell}
+        </p>
+      )}
       <header className="mp-head">
         <label className="field">
           <span>{s.titleLabel}</span>
@@ -145,65 +152,6 @@ export default function MemoryPage({
         {m.question && <p className="muted mp-question">{m.question}</p>}
         <p className="muted">{recs.length ? s.recordedOn.replace('{d}', shortDate(m.createdAt, lang)) : s.writtenOn.replace('{d}', shortDate(m.createdAt, lang))}</p>
       </header>
-
-      <div className="mp-grid">
-        <label className="field">
-          <span>{s.chapterLabel}</span>
-          <select value={m.chapterId ?? ''} onChange={e => set({ chapterId: e.target.value || null })}>
-            <option value="">{s.noChapter}</option>
-            {chapters.map(c => (
-              <option key={c.id} value={c.id}>
-                {chapterTitle(s, c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <fieldset className="field when">
-          <legend>{s.whenLabel}</legend>
-          <div className="when-row">
-            <label>
-              <span className="sr-only">{s.yearFrom}</span>
-              <input
-                className="text-input year"
-                inputMode="numeric"
-                placeholder={s.yearFrom}
-                value={m.yearStart ?? ''}
-                onChange={e => {
-                  const y = Number(e.target.value.replace(/\D/g, '').slice(0, 4));
-                  set({ yearStart: y >= 1850 && y <= thisYear ? y : null, datePrecision: y ? (m.datePrecision === 'unknown' ? 'approximate_year' : m.datePrecision) : 'unknown' });
-                }}
-              />
-            </label>
-            <span aria-hidden="true">–</span>
-            <label>
-              <span className="sr-only">{s.yearTo}</span>
-              <input
-                className="text-input year"
-                inputMode="numeric"
-                placeholder={s.yearTo}
-                value={m.yearEnd ?? ''}
-                onChange={e => {
-                  const y = Number(e.target.value.replace(/\D/g, '').slice(0, 4));
-                  set({ yearEnd: y >= (m.yearStart ?? 1850) && y <= thisYear ? y : null });
-                }}
-              />
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={m.datePrecision !== 'exact_year'} onChange={e => set({ datePrecision: e.target.checked ? 'approximate_year' : 'exact_year' })} disabled={!m.yearStart} />
-              {s.approximate}
-            </label>
-          </div>
-          {!m.yearStart && sug?.yearStart && (
-            <p className="suggest">
-              <span className="muted">{s.aiSuggested}:</span> {sug.yearStart}
-              {sug.yearEnd && sug.yearEnd !== sug.yearStart ? `–${sug.yearEnd}` : ''}{' '}
-              <button className="btn small-btn" onClick={() => set({ yearStart: sug.yearStart, yearEnd: sug.yearEnd, datePrecision: sug.datePrecision ?? 'approximate_year' })}>
-                {s.useSuggestion}
-              </button>
-            </p>
-          )}
-        </fieldset>
-      </div>
 
       {recs.length > 0 && (
         <section className="mp-section" aria-labelledby="mp-voice">
@@ -417,6 +365,70 @@ export default function MemoryPage({
         </section>
       )}
 
+      {/* Chapter, year, photos and the other options stay tucked away until wanted. */}
+      <details className="mp-more" open={!justSaved && (!!m.chapterId || !!m.yearStart || m.photoIds.length > 0) ? true : undefined}>
+        <summary>
+          <Icon name="pen" size={22} /> {s.moreDetails}
+        </summary>
+      <div className="mp-grid">
+        <label className="field">
+          <span>{s.chapterLabel}</span>
+          <select value={m.chapterId ?? ''} onChange={e => set({ chapterId: e.target.value || null })}>
+            <option value="">{s.noChapter}</option>
+            {chapters.map(c => (
+              <option key={c.id} value={c.id}>
+                {chapterTitle(s, c)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="field when">
+          <legend>{s.whenLabel}</legend>
+          <div className="when-row">
+            <label>
+              <span className="sr-only">{s.yearFrom}</span>
+              <input
+                className="text-input year"
+                inputMode="numeric"
+                placeholder={s.yearFrom}
+                value={m.yearStart ?? ''}
+                onChange={e => {
+                  const y = Number(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  set({ yearStart: y >= 1850 && y <= thisYear ? y : null, datePrecision: y ? (m.datePrecision === 'unknown' ? 'approximate_year' : m.datePrecision) : 'unknown' });
+                }}
+              />
+            </label>
+            <span aria-hidden="true">–</span>
+            <label>
+              <span className="sr-only">{s.yearTo}</span>
+              <input
+                className="text-input year"
+                inputMode="numeric"
+                placeholder={s.yearTo}
+                value={m.yearEnd ?? ''}
+                onChange={e => {
+                  const y = Number(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  set({ yearEnd: y >= (m.yearStart ?? 1850) && y <= thisYear ? y : null });
+                }}
+              />
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={m.datePrecision !== 'exact_year'} onChange={e => set({ datePrecision: e.target.checked ? 'approximate_year' : 'exact_year' })} disabled={!m.yearStart} />
+              {s.approximate}
+            </label>
+          </div>
+          {!m.yearStart && sug?.yearStart && (
+            <p className="suggest">
+              <span className="muted">{s.aiSuggested}:</span> {sug.yearStart}
+              {sug.yearEnd && sug.yearEnd !== sug.yearStart ? `–${sug.yearEnd}` : ''}{' '}
+              <button className="btn small-btn" onClick={() => set({ yearStart: sug.yearStart, yearEnd: sug.yearEnd, datePrecision: sug.datePrecision ?? 'approximate_year' })}>
+                {s.useSuggestion}
+              </button>
+            </p>
+          )}
+        </fieldset>
+      </div>
+
       <section className="mp-section" aria-labelledby="mp-photos">
         <h2 id="mp-photos" className="with-icon">
           <Icon name="photo" size={24} /> {s.photosTitle}
@@ -487,6 +499,8 @@ export default function MemoryPage({
           <Icon name="trash" size={22} /> {s.deleteMemory}
         </button>
       </section>
+
+      </details>
 
       {confirmDelete && (
         <div className="confirm-box" role="alertdialog" aria-labelledby="mp-del">

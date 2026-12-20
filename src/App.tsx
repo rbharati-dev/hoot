@@ -92,11 +92,17 @@ function Hoot() {
   };
   // A game picked on the welcome screen, opened straight away on the Games tab.
   const [startGame, setStartGame] = useState<GameId | null>(null);
-  const setTab = (next: Tab) => {
+  // Every page change is a step in the browser's history, so the Back button
+  // (which many people rely on) returns to the previous page instead of
+  // leaving Hoot. Each new page also starts at the top.
+  const fromHistory = useRef(false);
+  const setTab = (next: Tab, memory?: string | null) => {
     count(`tab.${next}`);
     if (next !== 'games') setStartGame(null);
     setTabState(next);
     setVisit(v => v + 1);
+    if (!fromHistory.current) window.history.pushState({ hootTab: next, memory: memory ?? null }, '', '/');
+    window.scrollTo({ top: 0 });
   };
   const [focusCard, setFocusCard] = useState<string | null>(fromUrl.card);
   // Life story: which memory is open, what Tell a Story should start with, which My Story view.
@@ -106,16 +112,32 @@ function Hoot() {
   useEffect(() => {
     void loadStory();
   }, []);
-  const openMemory = (id: string) => {
+  const [justSaved, setJustSaved] = useState(false);
+  const openMemory = (id: string, saved = false) => {
+    setJustSaved(saved);
     setMemoryId(id);
-    setTab('memory');
-    window.scrollTo({ top: 0 });
+    setTab('memory', id);
   };
   const tell = (i: TellIntent) => {
     setTellIntent(i);
     setTab('tell');
-    window.scrollTo({ top: 0 });
   };
+  useEffect(() => {
+    if (!window.history.state?.hootTab) window.history.replaceState({ hootTab: tab, memory: null }, '', window.location.pathname + window.location.search);
+    const onPop = (e: PopStateEvent) => {
+      const st = e.state as { hootTab?: Tab; memory?: string | null } | null;
+      if (!st?.hootTab) return;
+      fromHistory.current = true;
+      setJustSaved(false);
+      if (st.memory) setMemoryId(st.memory);
+      if (st.hootTab === 'tell') setTellIntent({ mode: 'menu' });
+      setTab(st.memory || st.hootTab !== 'memory' ? st.hootTab : 'story');
+      fromHistory.current = false;
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The intro slides and the tour no longer run on the first visit (they're
   // under Help); a new visitor goes straight into today's five instead.
   const [, setShowIntro] = useState(() => !store.seenIntro());
@@ -186,7 +208,7 @@ function Hoot() {
 
   // Tidy the address bar once a shared link has been read.
   useEffect(() => {
-    if (window.location.search) window.history.replaceState(null, '', '/');
+    if (window.location.search) window.history.replaceState(window.history.state, '', '/');
   }, []);
 
   useEffect(() => {
@@ -198,6 +220,11 @@ function Hoot() {
     root.lang = settings.lang;
     setSoundEnabled(settings.sound !== false);
   }, [settings]);
+
+  // Belt and braces: whatever opened a page (a tab, Back, finishing setup), it starts at the top.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [tab, visit, !!profile]);
 
   const setSettings = (s: Settings) => setSettingsState(s);
   const setProfile = (p: Profile | null) => {
@@ -312,6 +339,7 @@ function Hoot() {
             onBack={() => setTab('story')}
             onRecordMore={id => tell({ mode: 'record', memoryId: id })}
             onAnswer={q => tell({ mode: 'record', prompt: { title: q, kicker: ss.followUpsTitle } })}
+            justSaved={justSaved}
           />
         )}
         {tab === 'tell' && <TellStory key={visit} s={ss} lang={settings.lang} uid={uid} intent={tellIntent} openMemory={openMemory} />}
@@ -326,18 +354,25 @@ function Hoot() {
         {tab === 'progress' && <Progress key={visit} t={t} lang={settings.lang} />}
         {tab === 'saved' && <Saved t={t} lang={settings.lang} profile={profile} />}
         {tab === 'settings' && (
-          <>
-            <SettingsPage t={t} settings={settings} setSettings={setSettings} profile={profile} setProfile={setProfile} openAccount={openAccount} />
-            <StorySettings
-              s={ss}
-              profile={profile}
-              setProfile={p => {
-                store.setProfile(p);
-                setProfileState(p);
-              }}
-              uid={uid}
-            />
-          </>
+          <SettingsPage
+            t={t}
+            settings={settings}
+            setSettings={setSettings}
+            profile={profile}
+            setProfile={setProfile}
+            openAccount={openAccount}
+            extra={
+              <StorySettings
+                s={ss}
+                profile={profile}
+                setProfile={p => {
+                  store.setProfile(p);
+                  setProfileState(p);
+                }}
+                uid={uid}
+              />
+            }
+          />
         )}
         {tab === 'about' && <About key={`${visit}-${aboutSection}`} lang={settings.lang} section={aboutSection} />}
         {tab === 'help' && <Help key={visit} t={t} lang={settings.lang} onTutorial={() => setTutorial(TOUR_STEPS)} />}

@@ -24,9 +24,11 @@ interface Props {
   profile: Profile;
   setProfile: (p: Profile | null) => void;
   openAccount: (v: AccountView) => void;
+  /** More settings sections, shown above the reset button. */
+  extra?: React.ReactNode;
 }
 
-export default function SettingsPage({ t, settings, setSettings, profile, setProfile, openAccount }: Props) {
+export default function SettingsPage({ t, settings, setSettings, profile, setProfile, openAccount, extra }: Props) {
   const { available, account } = useAccount();
   const [copied, setCopied] = useState(false);
   const url = shareFeedUrl(profile, settings.lang);
@@ -116,8 +118,8 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
         </div>
       </section>
 
-      <section>
-        <h2 className="with-icon"><Icon name="person" size={28} />{t.aboutYou}</h2>
+      <details className="settings-fold">
+        <summary><h2 className="with-icon"><Icon name="person" size={28} />{t.aboutYou}</h2></summary>
         <div className="field-row">
           <label>
             <span>{t.bornIn}</span>
@@ -191,10 +193,10 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
           <input type="checkbox" checked={profile.hideHeavy} onChange={e => update({ hideHeavy: e.target.checked })} />
           <span>{t.hideHeavy}</span>
         </label>
-      </section>
+      </details>
 
-      <section>
-        <h2 className="with-icon"><Icon name="share" size={28} />{t.shareFeed}</h2>
+      <details className="settings-fold">
+        <summary><h2 className="with-icon"><Icon name="share" size={28} />{t.shareFeed}</h2></summary>
         <p className="muted">{t.shareFeedBody}</p>
         <input className="link-box" readOnly value={url} onFocus={e => e.target.select()} aria-label={t.shareFeed} />
         <div className="row">
@@ -207,7 +209,9 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
             {t.email}
           </a>
         </div>
-      </section>
+      </details>
+
+      {extra}
 
       <section>
         <p className="muted">{available ? t.privacyAccount : t.privacy}</p>

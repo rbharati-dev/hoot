@@ -1,11 +1,11 @@
 {
  "slogan": "\"Your life is a story worth telling.\"",
- "navStory": "\"Story\"",
- "navStoryLong": "\"My Life Story\"",
+ "navStory": "\"My Story\"",
+ "navStoryLong": "\"My Story\"",
  "navTell": "\"Tell\"",
  "navTellLong": "\"Tell a Story\"",
  "navDiscover": "\"Discover\"",
- "navDiscoverShort": "\"Explore\"",
+ "navDiscoverShort": "\"Discover\"",
  "morning": "\"Good morning, {n}.\"",
  "morningNoName": "\"Good morning.\"",
  "afternoon": "\"Good afternoon, {n}.\"",
@@ -283,5 +283,7 @@
  "privacyTitle": "\"How your stories are kept\"",
  "privacyPoints": "[\"What is recorded: only what you record, after you press the microphone.\",\"Where it is kept: on this device, and in your private account if you sign in. Nothing is public.\",\"Why it is processed: to turn your voice into text and a readable story, only if you agree.\",\"Who processes it: the transcription and writing services named above, for Hoot only.\",\"Deleting: delete any memory, or your whole account, from Hoot at any time.\",\"Exporting: download your stories, recordings and data from the Book page.\",\"Who can see it: only you. Sharing with family will always be your choice, memory by memory.\"]",
  "usageAdmin": "\"Usage report (owner only)\"",
- "storageWarn": "\"This browser is not keeping data for Hoot (a private window?). Recordings may be lost when you close it.\""
+ "storageWarn": "\"This browser is not keeping data for Hoot (a private window?). Recordings may be lost when you close it.\"",
+ "moreDetails": "\"Add details: chapter, year, photos and more\"",
+ "savedWell": "\"Your story is saved. Well done.\""
 }

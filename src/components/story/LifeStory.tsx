@@ -52,6 +52,8 @@ export default function LifeStory({
   const [editingTitle, setEditingTitle] = useState(false);
   const title = story.book.title || (name ? s.lifeOf.replace('{n}', name) : s.bookTitleDefault);
 
+  // Until the first story exists, one clear invitation instead of empty chapters.
+  const empty = !liveMemories(story).some(hasContent);
   return (
     <div className="story-page life-story">
       <header className="ls-head">
@@ -89,7 +91,7 @@ export default function LifeStory({
         ) : (
           <>
             <h1 className="ls-title">{title}</h1>
-            <p className="ls-summary">{stats.memories ? fmt(s, 'summary', { m: stats.memories, d: formatDuration(stats.seconds, units) }) : s.summaryEmpty}</p>
+            <p className="ls-summary">{!stats.memories ? s.summaryEmpty : stats.seconds > 0 ? fmt(s, 'summary', { m: stats.memories, d: formatDuration(stats.seconds, units) }) : fmt(s, 'memoriesKept', { n: stats.memories })}</p>
             <button className="btn quiet" onClick={() => setEditingTitle(true)}>
               <Icon name="pen" size={20} /> {s.editBookTitle}
             </button>
@@ -97,6 +99,15 @@ export default function LifeStory({
         )}
       </header>
 
+      {empty ? (
+        <div className="empty-story">
+          <p>{s.noMemoriesYet}</p>
+          <button className="btn primary big" onClick={() => tell()}>
+            <Icon name="mic" size={26} /> {s.tellMyStory}
+          </button>
+        </div>
+      ) : (
+      <>
       <div className="ls-tabs" role="tablist" aria-label={s.navStoryLong}>
         {(
           [
@@ -120,13 +131,7 @@ export default function LifeStory({
       {view === 'all' && <Library s={s} uid={uid} openMemory={openMemory} />}
       {view === 'timeline' && <Timeline s={s} born={born} openMemory={openMemory} />}
       {view === 'book' && <Book s={s} lang={lang} name={name} />}
-      {!liveMemories(story).some(hasContent) && view !== 'book' && (
-        <div className="empty-story">
-          <p>{s.noMemoriesYet}</p>
-          <button className="btn primary big" onClick={() => tell()}>
-            <Icon name="mic" size={26} /> {s.tellMyStory}
-          </button>
-        </div>
+      </>
       )}
     </div>
   );

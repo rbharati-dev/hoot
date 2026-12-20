@@ -4,7 +4,7 @@ import type { Lang } from '../../lib/data';
 import type { StoryStrings } from '../../lib/story/strings-en';
 import { fmt } from '../../lib/story/strings';
 import { CATEGORIES, dailyQuestion, loadQuestions, nextInCategory, qText, rankQuestions, type Question } from '../../lib/story/questions';
-import { chapterById, memoryById, questionEvent, useStory, visibleChapters } from '../../lib/story/store';
+import { chapterById, memoryById, questionEvent, useStory } from '../../lib/story/store';
 import { unfinished } from '../../lib/story/stats';
 import { newId } from '../../lib/story/store';
 import { count } from '../../lib/telemetry';
@@ -37,7 +37,7 @@ export default function TellStory({
   lang: Lang;
   uid: string | null;
   intent: TellIntent;
-  openMemory: (id: string) => void;
+  openMemory: (id: string, saved?: boolean) => void;
 }) {
   const story = useStory();
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -110,7 +110,7 @@ export default function TellStory({
           memoryId={state.memoryId}
           uid={uid}
           autoStart={state.autoStart}
-          onSaved={openMemory}
+          onSaved={id => openMemory(id, true)}
           onWrite={() => setState({ mode: 'write', prompt })}
           onClose={() => (state.memoryId ? openMemory(state.memoryId) : back())}
         />
@@ -120,7 +120,7 @@ export default function TellStory({
   if (state.mode === 'write' && state.prompt) {
     return (
       <div className="story-page tell">
-        <WriteStory s={s} prompt={state.prompt} onSaved={openMemory} onClose={back} />
+        <WriteStory s={s} prompt={state.prompt} onSaved={id => openMemory(id, true)} onClose={back} />
       </div>
     );
   }
@@ -129,7 +129,7 @@ export default function TellStory({
   const chapter = state.chapterId ? chapterById(state.chapterId) : undefined;
   const inChapter = chapter?.preset ? ranked.filter(q => q.chapter === chapter.preset) : [];
   const continuing = unfinished(story).slice(0, 4);
-  const shown = (cat ? ranked.filter(q => q.cat === cat) : ranked).slice(0, 6);
+  const shown = (cat ? ranked.filter(q => q.cat === cat) : ranked).slice(0, 5);
 
   return (
     <div className="story-page tell">
@@ -222,31 +222,9 @@ export default function TellStory({
                 <span>{qText(q, lang).title}</span>
                 <Icon name="mic" size={24} />
               </button>
-              <button
-                className="btn small-btn quiet"
-                onClick={() => {
-                  void questionEvent(q.id, { skippedAt: Date.now() });
-                  count('story.daily_question_skipped');
-                }}
-              >
-                {s.skipQuestion}
-              </button>
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="tell-block" aria-labelledby="tb-chapters">
-        <h2 id="tb-chapters">{s.wayChapter}</h2>
-        <div className="chip-row">
-          {visibleChapters(story)
-            .filter(c => !c.hidden)
-            .map(c => (
-              <button key={c.id} className="chip" onClick={() => setState({ mode: 'menu', chapterId: c.id })}>
-                {chapterTitle(s, c)}
-              </button>
-            ))}
-        </div>
       </section>
 
       {continuing.length > 0 && (

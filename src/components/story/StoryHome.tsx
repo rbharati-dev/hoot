@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../Icon';
-import { store, type Card, type Lang, type Profile } from '../../lib/data';
-import { onThisDay, todaysSet } from '../../lib/daily';
+import type { Lang, Profile } from '../../lib/data';
 import type { StoryStrings } from '../../lib/story/strings-en';
 import { fmt } from '../../lib/story/strings';
 import { dailyQuestion, FIRST_QUESTION_ID, loadQuestions, qText, type Question } from '../../lib/story/questions';
@@ -44,25 +43,11 @@ export default function StoryHome({
   const loaded = useStoryLoaded();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [offset, setOffset] = useState(0);
-  const [lifetime, setLifetime] = useState<Card | null>(null);
   const [recovered, setRecovered] = useState<Awaited<ReturnType<typeof unfinishedRecordings>>>([]);
   useEffect(() => {
     void loadQuestions().then(setQuestions);
     void unfinishedRecordings().then(setRecovered);
   }, []);
-  useEffect(() => {
-    let live = true;
-    // A real event from their own country on this date, or a memory from their younger years.
-    void onThisDay(profile, new Date(), lang).then(async c => {
-      if (c) return live && setLifetime(c);
-      const set = await todaysSet(profile, store.hidden(), lang).catch(() => null);
-      const pick = set?.memories.find(m => m.type !== 'music' && m.year >= profile.born && m.year <= profile.born + 40);
-      if (live && pick) setLifetime(pick);
-    });
-    return () => {
-      live = false;
-    };
-  }, [profile, lang]);
 
   const stats = storyStats(story);
   const isNew = stats.memories === 0;
@@ -83,7 +68,6 @@ export default function StoryHome({
   const cont = unfinished(story).slice(0, 3);
   const latest = recent(story, 4);
   const units = { h: s.h, min: s.min, sec: s.sec };
-  const age = lifetime ? lifetime.year - profile.born : 0;
 
   return (
     <div className="story-home">
@@ -149,17 +133,16 @@ export default function StoryHome({
               <button className="btn" onClick={() => tell({ mode: 'write', prompt: promptOf(q, lang) })}>
                 <Icon name="pen" size={22} /> {s.ratherWrite}
               </button>
-              <button className="btn quiet" onClick={() => setOffset(o => o + 1)}>
-                <Icon name="refresh" size={22} /> {s.anotherQuestion}
-              </button>
               <button
                 className="btn quiet"
                 onClick={() => {
+                  // One gentle way out: show a different question (this one rests for a while).
                   void questionEvent(q.id, { skippedAt: Date.now() });
                   count('story.daily_question_skipped');
+                  setOffset(o => o + 1);
                 }}
               >
-                {s.skipQuestion}
+                <Icon name="refresh" size={22} /> {s.anotherQuestion}
               </button>
             </div>
           </>
@@ -176,7 +159,7 @@ export default function StoryHome({
         )}
       </section>
 
-      {loaded && (
+      {loaded && !isNew && (
         <section className="sh-progress" aria-labelledby="sh-prog-t">
           <h2 id="sh-prog-t" className="with-icon">
             <Icon name="book" size={24} /> {s.yourStorySoFar}
@@ -223,23 +206,6 @@ export default function StoryHome({
               <MemoryCard key={m.id} s={s} m={m} uid={uid} onOpen={openMemory} />
             ))}
           </div>
-        </section>
-      )}
-
-      {lifetime && (
-        <section className="sh-lifetime" aria-labelledby="sh-life-t">
-          <h2 id="sh-life-t" className="with-icon">
-            <Icon name="calendar" size={24} /> {s.lifetimeTitle}
-          </h2>
-          <p className="sh-life-year">{age > 0 ? s.youWereAbout.replace('{y}', String(lifetime.year)).replace('{age}', String(age)) : s.happenedIn.replace('{y}', String(lifetime.year))}</p>
-          <h3 className="sh-life-title">{lifetime.title}</h3>
-          <p className="sh-life-q">{s.rememberThen}</p>
-          <button
-            className="btn primary"
-            onClick={() => tell({ mode: 'record', prompt: { title: s.rememberThen, text: `${lifetime.year} — ${lifetime.title}`, kicker: s.lifetimeTitle }, autoStart: false })}
-          >
-            <Icon name="mic" size={22} /> {s.recordAboutThis}
-          </button>
         </section>
       )}
 
