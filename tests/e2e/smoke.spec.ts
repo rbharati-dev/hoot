@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openPage } from './nav';
+import { menu, openPage, openSettings } from './nav';
 
 const offline = async (page: Page) => {
   await page.route(/wikipedia\.org|wikidata\.org|ytimg\.com|youtube/, r => r.abort());
@@ -88,9 +88,9 @@ test('a new visitor goes straight to the first story question: no slides, no tou
   await page.getByRole('button', { name: 'Show my memories' }).click();
   await expect(page.locator('.intro-overlay')).toHaveCount(0);
   await expect(page.locator('.tut')).toHaveCount(0);
-  await expect(page.getByText("Let's begin with something simple.")).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tell my story' })).toBeVisible();
-  // Today's five is still there, further down.
+  await expect(page.getByRole('button', { name: 'Record' })).toBeVisible();
+  // Today's five is under Explore, in Your years.
+  await openPage(page, 'Memories');
   await expect(page.getByRole('button', { name: "Start today's five" })).toBeVisible();
 });
 
@@ -98,7 +98,6 @@ test('the Today home runs a daily set and counts a streak', async ({ page }) => 
   // Wikipedia is blocked in tests, so "on this day" is empty; the five come
   // from the curated feed, which is enough to finish and bump the streak.
   await page.goto('/?born=1952&c=us');
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today' }).click();
   await page.getByRole('button', { name: "Start today's five" }).click();
   // Advance through the set until it is finished. Steps are memory cards and
   // may end with a "name that tune" round; handle either.
@@ -121,7 +120,7 @@ test('every game opens and responds', async ({ page }) => {
   await page.goto('/?born=1952&c=us');
   await expect(page.locator('.memory h2')).toBeVisible();
   const open = async (name: string) => {
-    await page.getByRole('navigation').getByRole('button', { name: 'Games' }).click();
+    await page.getByRole('navigation').getByRole('button', { name: 'Play' }).click();
     await page.locator('.game-tile', { hasText: name }).click();
   };
 
@@ -167,11 +166,11 @@ test('every game opens and responds', async ({ page }) => {
 
 test('settings change text size and language', async ({ page }) => {
   await page.goto('/?born=1952&c=ca');
-  await page.getByRole('navigation').getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByRole('button', { name: 'Largest' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-size', '2');
   await page.getByRole('button', { name: 'Français' }).click();
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Jeux' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Jouer' })).toBeVisible();
 });
 
 test('switching country replaces the feed and never shows the old country', async ({ page }) => {
@@ -183,7 +182,7 @@ test('switching country replaces the feed and never shows the old country', asyn
   const soviet = await page.locator('.memory').textContent();
 
   // Switch to Canada in Settings, then return to the feed.
-  await page.getByRole('navigation').getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByLabel('Where were you born?').selectOption('ca');
   await openPage(page, 'Memories');
   await expect(page.locator('.memory h2')).toBeVisible();
@@ -219,12 +218,11 @@ test('after the first five, Hoot asks the optional questions: birth city and int
   await page.locator('.year-input').fill('1952');
   await page.getByRole('button', { name: 'Canada' }).click();
   await page.getByRole('button', { name: 'Show my memories' }).click();
+  await openPage(page, 'Memories');
   await page.getByRole('button', { name: "Start today's five" }).click();
   await finishFive(page);
   const more = page.getByRole('region', { name: 'Make Hoot more yours' });
   await expect(more).toBeVisible();
-  // Done screen leads on to the rest of Hoot.
-  await expect(page.getByRole('region', { name: 'Today on Hoot' })).toBeVisible();
   await more.getByLabel('Which city or town were you born in?').fill('Winnipeg');
   await more.locator('.interest', { hasText: 'Music' }).click();
   await more.getByRole('button', { name: 'Save my answers' }).click();
@@ -232,8 +230,7 @@ test('after the first five, Hoot asks the optional questions: birth city and int
   const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('hoot.profile')!));
   expect(profile.city).toBe('Winnipeg');
   expect(profile.likes).toEqual(['music']);
-  const nav = page.getByRole('navigation', { name: 'Main' });
-  await nav.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   const city = page.getByLabel('Which city or town were you born in?');
   await expect(city).toHaveValue('Winnipeg');
   await city.fill('St. Boniface');
@@ -262,7 +259,7 @@ test('the News tab loads and ranks the day\'s stories', async ({ page }) => {
   await expect(page.locator('.news-card')).toHaveCount(2);
   // Music interest should float the music story to the top.
   await expect(page.locator('.news-card h2').first()).toHaveText('A music story');
-  await expect(page.locator('.news-card a', { hasText: 'Read full story' }).first()).toHaveAttribute('href', 'https://example.com/2');
+  await expect(page.locator('.news-card a').first()).toHaveAttribute('href', 'https://example.com/2');
 });
 
 test('a crash shows the recovery screen, not a blank page', async ({ page }) => {
@@ -273,17 +270,13 @@ test('a crash shows the recovery screen, not a blank page', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
-test('on a phone, the bottom bar replaces the top tabs and More opens Help', async ({ page }) => {
+test('on a phone, the same four places sit along the bottom, with Settings at the top', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?born=1955&c=ca&lang=en');
-  const bar = page.locator('.bottom-nav, nav').filter({ has: page.getByRole('button', { name: 'More' }) });
-  await expect(bar.getByRole('button', { name: 'Games' })).toBeVisible();
-  await bar.getByRole('button', { name: 'More' }).click();
-  const sheet = page.getByRole('dialog', { name: 'More' });
-  await expect(sheet).toBeVisible();
-  await sheet.getByRole('button', { name: 'Help' }).click();
+  await expect(menu(page).getByRole('button')).toHaveText(['Today', 'My Story', 'Play', 'Explore']);
+  await expect(page.locator('.side')).toBeHidden();
+  await openPage(page, 'Help');
   await expect(page.getByRole('heading', { name: 'Help' })).toBeVisible();
-  await expect(sheet).toBeHidden();
 });
 
 test('on a wide screen the memory buttons sit beside the card; narrower, under it', async ({ page }) => {
@@ -319,30 +312,51 @@ test('on a wide screen the memory buttons sit beside the card; narrower, under i
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('the home page lists a game, a health study, a headline and a thought, one tap each', async ({ page }) => {
+test('Today shows one headline, one new game and one memory to record, and little else', async ({ page }) => {
   await page.route(/wikipedia\.org|wikidata\.org|ytimg\.com|youtube/, r => r.abort());
-  await page.route(/\/content\/research\//, r => r.fulfill({ json: { stories: [{ id: 'n1', title: 'Walking keeps the brain young', summary: 'A study of walking later in life, long enough to show.', image: '', source: 'ScienceDaily', url: 'https://example.org/1', topic: 'memory', published: new Date().toISOString() }] } }));
+  await page.route('**/content/news/*.json', r =>
+    r.fulfill({
+      json: {
+        built: new Date().toISOString(),
+        stories: [
+          { id: 'a', title: 'A smaller story', summary: 's', source: 'NPR', url: 'https://example.com/a', topic: 'world', published: new Date().toISOString(), importance: 2 },
+          { id: 'b', title: 'The big story', summary: 's', source: 'BBC News', url: 'https://example.com/b', topic: 'world', published: new Date().toISOString(), importance: 9 },
+        ],
+      },
+    }),
+  );
   await page.addInitScript(() => {
     localStorage.setItem('hoot.seenIntro', 'true');
-    localStorage.setItem('hoot.seenTutorial', 'true');
     localStorage.setItem('hoot.profile', JSON.stringify({ born: 1955, country: 'ca', likes: [], hideHeavy: false }));
+    // Everything has been played except chess.
+    const games = Object.fromEntries(['trivia', 'tune', 'crossword', 'wordsearch', 'scramble', 'hangman', 'solitaire', 'sudoku', 'pattern', 'quickmath', 'checkers'].map(g => [g, { started: 1, solved: 0 }]));
+    if (!localStorage.getItem('hoot.activity')) localStorage.setItem('hoot.activity', JSON.stringify({ '2026-01-01': { games } }));
   });
   await page.goto('/');
-  const list = page.getByRole('region', { name: 'Today on Hoot' });
-  await expect(list.getByText('A game for you')).toBeVisible();
-  await expect(list.getByText('Walking keeps the brain young')).toBeVisible();
-  await expect(list.getByText("Today's headline")).toBeVisible();
-  await expect(list.getByText('A thought for today')).toBeVisible();
-  // The on-this-day card is the first of the five now, not a second card here.
-  await expect(page.locator('.today-block')).toHaveCount(0);
-  // Each row is one tap.
-  await list.getByRole('button', { name: /A game for you/ }).click();
-  await expect(page.getByRole('button', { name: 'All games' }).first()).toBeVisible(); // inside the game
-  await page.getByRole('button', { name: 'All games' }).first().click();
-  await expect(page.locator('.game-list')).toBeVisible();
-  await page.getByRole('navigation').getByRole('button', { name: 'Today' }).first().click();
-  await list.getByRole('button', { name: /Walking keeps the brain young/ }).click();
-  await expect(page.getByRole('heading', { name: 'Health', level: 1 })).toBeVisible();
+  await expect(page.locator('.front > article')).toHaveCount(3);
+  const news = page.getByRole('article', { name: 'The big story' });
+  await expect(news.getByRole('link', { name: 'Read' })).toHaveAttribute('href', 'https://example.com/b');
+  const game = page.getByRole('article', { name: 'Chess' });
+  await expect(game).toContainText('New to you');
+  // Next gives a different question each time.
+  const memory = page.locator('.front-story');
+  const first = await memory.locator('h2').textContent();
+  await memory.getByRole('button', { name: 'Next' }).click();
+  await expect(memory.locator('h2')).not.toHaveText(first!);
+  // Word economy: the front page stays short.
+  const words = (await page.locator('main').innerText()).trim().split(/\s+/).length;
+  expect(words).toBeLessThan(60);
+  await game.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('.board.chess')).toBeVisible();
+});
+
+test('on a phone, nothing on Today is hidden and the Record button is a normal scroll away', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?born=1955&c=ca&lang=en');
+  await menu(page).getByRole('button', { name: 'Today' }).click();
+  await page.locator('.front-story').getByRole('button', { name: 'Record' }).scrollIntoViewIfNeeded();
+  await expect(page.locator('.front-story').getByRole('button', { name: 'Record' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
 test('after a week of use, Hoot gently asks for support once, on the welcome screen', async ({ page }) => {
@@ -392,10 +406,9 @@ test('local news: choose where you live in Settings, then News shows "Near you"'
     if (!localStorage.getItem('hoot.profile')) localStorage.setItem('hoot.profile', JSON.stringify({ born: 1955, country: 'ca', likes: [], hideHeavy: false }));
   });
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main' });
   await openPage(page, 'News');
   await expect(page.getByText('Want news from where you live?')).toBeVisible();
-  await nav.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await page.getByLabel('Where do you live now? (for local news)').selectOption('ca-toronto');
   await openPage(page, 'News');
   const near = page.getByRole('region', { name: 'Near you: Toronto' });
@@ -411,6 +424,7 @@ test("today's five is exactly five steps, is not all songs, and is the same when
     if (!localStorage.getItem('hoot.prefs')) localStorage.setItem('hoot.prefs', JSON.stringify({ w: { 'type:music': 9, 'type:song': 9 }, n: 40 }));
   });
   await page.goto('/');
+  await openPage(page, 'Memories');
   const run = async () => {
     const kinds: string[] = [];
     await page.getByRole('button', { name: /today's five/i }).first().click();
@@ -432,8 +446,8 @@ test("today's five is exactly five steps, is not all songs, and is the same when
   const first = await run();
   expect(first.filter(k => /music|song/i.test(k)).length).toBeLessThanOrEqual(1); // plus the song game at most
   expect(new Set(first).size).toBeGreaterThanOrEqual(4);
-  // Reopen from the welcome screen: the same five again, and it ends again.
-  await page.getByRole('navigation').getByRole('button', { name: 'Today' }).first().click();
+  // Reopen: the same five again, and it ends again.
+  await openPage(page, 'Memories');
   const again = await run();
   expect(again).toEqual(first);
 });
@@ -460,7 +474,7 @@ test('on a 375px phone the crossword fits the screen and the solitaire deck is e
   });
   for (const game of ['Crossword', 'Solitaire']) {
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name: 'Games', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Hoot', exact: true }).getByRole('button', { name: 'Play', exact: true }).click();
     await page.locator('.game-tile', { hasText: game }).first().click();
     if (game === 'Crossword') {
       const cells = page.locator('.cw-cell');

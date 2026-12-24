@@ -8,7 +8,9 @@ import { store, type Lang, type Profile } from '../lib/data';
 import { tuneRound, type Tune } from '../lib/daily';
 import { win } from '../lib/sound';
 import type { Strings } from '../lib/i18n';
-import { Icon, gameIcon } from './Icon';
+import { Icon } from './Icon';
+import { storyStrings } from '../lib/story/strings';
+import GamePreview from './GamePreview';
 import { GateCtx, useGate, usePlus } from './PlusProvider';
 import { GAMES, type GameId } from '../lib/activity';
 import Sudoku from './Sudoku';
@@ -83,7 +85,6 @@ export function gameList(t: Strings): [Game, string, string][] {
 export default function Games({ t, lang, profile, openProgress, howToPlay, startGame }: { t: Strings; lang: Lang; profile: Profile; openProgress?: () => void; howToPlay?: (g: Game) => void; startGame?: Game }) {
   // Opened from the welcome screen's "A game for you": go straight into it.
   const [game, setGame] = useState<Game | null>(startGame ?? null);
-  const [stats, setStats] = useState(() => store.games());
   const plusApi = usePlus();
   // Favourites float up once the person has played a few rounds. Worked out
   // once per visit so tiles never shuffle under their finger.
@@ -95,7 +96,6 @@ export default function Games({ t, lang, profile, openProgress, howToPlay, start
     setResult({ game: g, secs: (Date.now() - openedAt.current) / 1000 });
     const s = { ...store.games(), [g]: (store.games()[g] ?? 0) + 1 };
     store.setGames(s);
-    setStats(s);
     plusApi.solved(g);
   };
 
@@ -187,11 +187,7 @@ export default function Games({ t, lang, profile, openProgress, howToPlay, start
     <div className="games">
       <div className="games-head">
         <div>
-          <h1 className="with-icon">
-            <Icon name="games" size={32} />
-            {t.games}
-          </h1>
-          <p className="muted">{t.gamesIntro}</p>
+          <h1>{storyStrings(lang).navPlay}</h1>
         </div>
         <div className="games-head-actions">
           {openProgress && (
@@ -203,20 +199,10 @@ export default function Games({ t, lang, profile, openProgress, howToPlay, start
         </div>
       </div>
       <div className="game-list">
-        {list.map(([id, name, body]) => (
-          <button key={id} className="game-tile" onClick={() => open(id)}>
-            <span className="game-icon" aria-hidden="true">
-              <Icon name={gameIcon(id)} size={40} />
-            </span>
-            <span className="game-text">
-              <strong>{name}</strong>
-              <span>{body}</span>
-              {stats[id] ? <span className="muted small">{t.solvedCount(stats[id])}</span> : null}
-            </span>
-            <span className="btn primary">
-              <Icon name="play" size={24} />
-              {t.play}
-            </span>
+        {list.map(([id, name]) => (
+          <button key={id} className="game-tile paper" onClick={() => open(id)}>
+            <GamePreview game={id} lang={lang} />
+            <strong>{name}</strong>
           </button>
         ))}
       </div>

@@ -14,7 +14,6 @@ import News from './components/News';
 import Saved from './components/Saved';
 import SettingsPage from './components/SettingsPage';
 import Games from './components/Games';
-import Logo from './components/Logo';
 import PlusProvider from './components/PlusProvider';
 import AccountProvider, { useAccount } from './components/AccountProvider';
 import AccountSheet, { type AccountResult, type AccountView } from './components/AccountSheet';
@@ -24,11 +23,10 @@ import { ABOUT } from './lib/about';
 import { markAsked, readAsk, readUsage, recordMinute, recordVisit, shouldAsk } from './lib/supportNudge';
 import { Icon } from './components/Icon';
 import Progress from './components/Progress';
-import BottomNav from './components/BottomNav';
-import TopNav from './components/TopNav';
+import SideNav, { BottomNav, placeOf } from './components/SideNav';
 import Help from './components/Help';
 import Tutorial, { TOUR_STEPS, gameSteps } from './components/Tutorial';
-import StoryHome from './components/story/StoryHome';
+import Home from './components/Home';
 import LifeStory, { type LifeView } from './components/story/LifeStory';
 import MemoryPage from './components/story/MemoryPage';
 import TellStory, { type TellIntent } from './components/story/TellStory';
@@ -95,8 +93,11 @@ function Hoot() {
   const setTab = (next: Tab) => {
     count(`tab.${next}`);
     if (next !== 'games') setStartGame(null);
+    if (next === 'story') setLifeView('chapters');
+    setFiveOpen(false);
     setTabState(next);
     setVisit(v => v + 1);
+    window.scrollTo({ top: 0 });
   };
   const [focusCard, setFocusCard] = useState<string | null>(fromUrl.card);
   // Life story: which memory is open, what Tell a Story should start with, which My Story view.
@@ -119,7 +120,8 @@ function Hoot() {
   // The intro slides and the tour no longer run on the first visit (they're
   // under Help); a new visitor goes straight into today's five instead.
   const [, setShowIntro] = useState(() => !store.seenIntro());
-  const [firstRun, setFirstRun] = useState(false);
+  // Today's five fill the page while they run (the memories below step aside).
+  const [fiveOpen, setFiveOpen] = useState(false);
   // null = closed; otherwise the steps to show (from Help, or a game's "How to play").
   const [tutorial, setTutorial] = useState<readonly TutorialStepId[] | null>(null);
   const t = STRINGS[settings.lang];
@@ -217,16 +219,6 @@ function Hoot() {
   }
 
 
-  // Desktop menu: the life story first, every item with its name written out.
-  const tabs: [Tab, string][] = [
-    ['today', t.today],
-    ['story', ss.navStoryLong],
-    ['tell', ss.navTellLong],
-    ['discover', ss.navDiscover],
-    ['games', t.games],
-    ['settings', t.settings],
-    ['help', t.help],
-  ];
   const uid = account?.uid ?? null;
 
   return (
@@ -234,59 +226,45 @@ function Hoot() {
     <PlusProvider key={dataVersion}>
     <Toaster closeLabel={t.close} />
     <div className="app">
-      <header className="topbar">
-        <button className="brand" onClick={() => setTab('today')} aria-label="Hoot">
-          <Logo /> <span>Hoot</span>
-        </button>
-        <div className="top-right">
-          <TopNav tabs={tabs} tab={tab === 'memory' ? 'story' : tab} setTab={next => (next === 'tell' ? tell({ mode: 'menu' }) : setTab(next))} />
-          {available && ready && (
-            <button
-              className={account ? 'tab icon-tab acct-top signed' : 'tab icon-tab acct-top'}
-              aria-label={t.acctButton}
-              data-tip={t.acctButton}
-              onClick={() => openAccount(account ? 'account' : 'signin')}
-            >
+      <SideNav
+        t={t}
+        s={ss}
+        tab={tab}
+        setTab={setTab}
+        account={
+          available && ready ? (
+            <button className={account ? 'side-item acct-top signed' : 'side-item acct-top'} onClick={() => openAccount(account ? 'account' : 'signin')}>
               <Icon name="person" size={28} />
+              <span>{t.acctButton}</span>
             </button>
-          )}
-        </div>
+          ) : null
+        }
+      />
+      <div className="col">
+      <header className="topbar">
+        <button className="brand" onClick={() => setTab('today')}>
+          Hoot
+        </button>
+        <button className="top-settings" aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>
+          <Icon name="settings" size={26} />
+          <span>{t.settings}</span>
+        </button>
       </header>
-      <main className={tab === 'news' || tab === 'games' ? 'page wide' : 'page'}>
+      <main className={['today', 'news', 'games', 'story', 'discover', 'tell'].includes(tab) ? 'page wide' : 'page'} data-place={placeOf(tab)}>
         {tab === 'today' && (
-          <StoryHome
+          <Home
             key={visit}
+            t={t}
             s={ss}
             lang={settings.lang}
             profile={profile}
-            uid={uid}
             tell={tell}
             openMemory={openMemory}
-            openStory={() => setTab('story')}
-            discovery={
-              <Today
-                t={t}
-                lang={settings.lang}
-                profile={profile}
-                embedded
-                browseAll={() => setTab('memories')}
-                openGames={() => setTab('games')}
-                openGame={g => {
-                  setStartGame(g);
-                  setTab('games');
-                }}
-                openHealth={() => setTab('health')}
-                openNews={() => setTab('news')}
-                openReflections={() => setTab('reflections')}
-                firstRun={firstRun}
-                onFirstRunStarted={() => setFirstRun(false)}
-                onProfile={p => {
-                  store.setProfile(p);
-                  setProfileState(p);
-                }}
-                openAccount={openAccount}
-              />
-            }
+            openGame={g => {
+              setTab('games');
+              setStartGame(g);
+            }}
+            openNews={() => setTab('news')}
           />
         )}
         {tab === 'story' && (
@@ -314,10 +292,28 @@ function Hoot() {
             onAnswer={q => tell({ mode: 'record', prompt: { title: q, kicker: ss.followUpsTitle } })}
           />
         )}
-        {tab === 'tell' && <TellStory key={visit} s={ss} lang={settings.lang} uid={uid} intent={tellIntent} openMemory={openMemory} />}
+        {tab === 'tell' && <TellStory key={visit} s={ss} lang={settings.lang} uid={uid} intent={tellIntent} openMemory={openMemory} goToday={() => setTab('today')} />}
         {tab === 'discover' && <Discover s={ss} t={t} setTab={setTab} />}
         {tab === 'memories' && (
-          <Feed t={t} lang={settings.lang} profile={profile} focusCard={focusCard} clearFocus={() => setFocusCard(null)} openSettings={() => setTab('settings')} />
+          <div className="years">
+            {!fiveOpen && <h1>{ss.discoverMemories}</h1>}
+            {!focusCard && (
+              <Today
+                key={visit}
+                t={t}
+                lang={settings.lang}
+                profile={profile}
+                onOpen={setFiveOpen}
+                onBrowse={() => window.scrollTo({ top: 0 })}
+                onProfile={p => {
+                  store.setProfile(p);
+                  setProfileState(p);
+                }}
+                openAccount={openAccount}
+              />
+            )}
+            {!fiveOpen && <Feed t={t} lang={settings.lang} profile={profile} focusCard={focusCard} clearFocus={() => setFocusCard(null)} openSettings={() => setTab('settings')} />}
+          </div>
         )}
         {tab === 'news' && <News key={visit} t={t} lang={settings.lang} profile={profile} />}
         {tab === 'health' && <Health key={visit} t={t} lang={settings.lang} />}
@@ -327,7 +323,7 @@ function Hoot() {
         {tab === 'saved' && <Saved t={t} lang={settings.lang} profile={profile} />}
         {tab === 'settings' && (
           <>
-            <SettingsPage t={t} settings={settings} setSettings={setSettings} profile={profile} setProfile={setProfile} openAccount={openAccount} />
+            <SettingsPage t={t} settings={settings} setSettings={setSettings} profile={profile} setProfile={setProfile} openAccount={openAccount} go={setTab} />
             <StorySettings
               s={ss}
               profile={profile}
@@ -343,7 +339,6 @@ function Hoot() {
         {tab === 'help' && <Help key={visit} t={t} lang={settings.lang} onTutorial={() => setTutorial(TOUR_STEPS)} />}
       </main>
       <footer className="foot">
-        <span>{available ? t.privacyAccount : t.privacy}</span>
         <nav className="foot-links" aria-label={ABOUT[settings.lang].title}>
           <button onClick={() => openAbout('about')}>{ABOUT[settings.lang].title}</button>
           <button onClick={() => openAbout('privacy')}>{ABOUT[settings.lang].privacy}</button>
@@ -354,7 +349,8 @@ function Hoot() {
           {t.supportLink}
         </button>
       </footer>
-      <BottomNav t={t} s={ss} tab={tab} setTab={next => (next === 'tell' ? tell({ mode: 'menu' }) : setTab(next))} onAccount={available && ready ? () => openAccount(account ? 'account' : 'signin') : undefined} />
+      </div>
+      <BottomNav t={t} s={ss} tab={tab} setTab={setTab} />
       <StoryCloud lang={settings.lang} />
     </div>
     {tutorial !== null && <Tutorial lang={settings.lang} steps={tutorial} onClose={() => setTutorial(null)} />}

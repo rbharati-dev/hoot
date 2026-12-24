@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 const P: Record<string, ReactNode> = {
   // navigation & places
+  home: <path d="M4 11l8-7 8 7v9H4z" />,
   today: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><rect x="7" y="13" width="4" height="4" rx="1" fill="currentColor" stroke="none" /></>,
   memories: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 9" /></>,
   games: <path d="M10 3a2 2 0 014 0v2h4a1 1 0 011 1v4h-2a2 2 0 100 4h2v4a1 1 0 01-1 1h-4v-2a2 2 0 10-4 0v2H6a1 1 0 01-1-1v-4h2a2 2 0 100-4H5V6a1 1 0 011-1h4z" />,

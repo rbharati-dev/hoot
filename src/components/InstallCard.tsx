@@ -2,11 +2,12 @@ import { count } from '../lib/telemetry';
 // The welcome screen's "Put Hoot on your phone" guide (see lib/install).
 import { useEffect, useState } from 'react';
 import type { Strings } from '../lib/i18n';
-import { canPromptInstall, installDone, installLater, offerInstall, onInstallReady, platform, promptInstall } from '../lib/install';
+import { canPromptInstall, installDone, installLater, isInstalled, offerInstall, onInstallReady, platform, promptInstall } from '../lib/install';
 import { Icon } from './Icon';
 
-export default function InstallCard({ t }: { t: Strings }) {
-  const [show, setShow] = useState(() => offerInstall());
+/** `always`: in Settings, whenever Hoot isn't installed yet (no "Not now"). */
+export default function InstallCard({ t, always }: { t: Strings; always?: boolean }) {
+  const [show, setShow] = useState(() => (always ? !isInstalled() : offerInstall()));
   const [canPrompt, setCanPrompt] = useState(canPromptInstall());
   useEffect(() => {
     const off = onInstallReady(() => setCanPrompt(true));
@@ -22,8 +23,7 @@ export default function InstallCard({ t }: { t: Strings }) {
         <img src="/icons/icon-192.png" alt="" width={56} height={56} />
       </div>
       <div className="install-body">
-        <h2 id="install-title">{p === 'desktop' ? t.installTitleDesktop : t.installTitle}</h2>
-        <p>{t.installWhy}</p>
+        <h2 id="install-title">{t.installButton}</h2>
         {canPrompt ? (
           <button
             className="btn primary"
@@ -42,7 +42,7 @@ export default function InstallCard({ t }: { t: Strings }) {
             ))}
           </ol>
         )}
-        <div className="install-later">
+        {!always && <div className="install-later">
           <button
             className="btn quiet"
             onClick={() => {
@@ -61,7 +61,7 @@ export default function InstallCard({ t }: { t: Strings }) {
           >
             {t.installHave}
           </button>
-        </div>
+        </div>}
       </div>
     </section>
   );

@@ -42,11 +42,11 @@ const EN: TutorialText = {
     },
     menu: {
       title: 'Getting around',
-      body: 'On a phone, use the bar at the bottom: Today, Memories, Games and More. On a computer, the same choices sit along the top.',
+      body: "Hoot has four places: Today, My Story, Play and Explore. On a phone they are at the bottom; on a computer, on the left.",
     },
     today: {
       title: "Today's five and your streak",
-      body: "Each day Hoot offers five small things to enjoy. Finish them and your streak grows by one day. Come back tomorrow to keep it going.",
+      body: "Five small things each day, under Explore, in Your years. Finish them and your streak grows by one day.",
     },
     memories: {
       title: 'Memories',
@@ -54,7 +54,7 @@ const EN: TutorialText = {
     },
     extras: {
       title: 'News, Reflections and Saved',
-      body: "News shows today's stories. Reflections are gentle thoughts to ponder. Saved holds every memory you chose to keep.",
+      body: "News, Health, Your years and Reflections are all under Explore. Memories you save are in Settings, under Saved.",
     },
     settings: {
       title: 'Make Hoot comfortable',
@@ -133,11 +133,11 @@ const RU: TutorialText = {
     },
     menu: {
       title: 'Как пользоваться',
-      body: 'На телефоне используйте панель внизу: Сегодня, Воспоминания, Игры и Ещё. На компьютере те же разделы находятся вверху.',
+      body: "В Hoot четыре раздела: «Сегодня», «Моя история», «Игры» и «Обзор». На телефоне они внизу, на компьютере — слева.",
     },
     today: {
       title: 'Пятёрка дня и ваша серия',
-      body: 'Каждый день Hoot предлагает пять небольших радостей. Выполните их, и ваша серия вырастет на один день. Возвращайтесь завтра, чтобы продолжить.',
+      body: "Пять небольших радостей каждый день: «Обзор», затем «Ваши годы». Пройдите их, и серия вырастет на день.",
     },
     memories: {
       title: 'Воспоминания',
@@ -145,7 +145,7 @@ const RU: TutorialText = {
     },
     extras: {
       title: 'Новости, Размышления и Избранное',
-      body: 'В разделе «Новости» — истории дня. «Размышления» — спокойные мысли для раздумий. «Избранное» хранит все воспоминания, которые вы решили сохранить.',
+      body: "Новости, Здоровье, Ваши годы и Размышления — в разделе «Обзор». Сохранённые воспоминания — в Настройках, в «Избранном».",
     },
     settings: {
       title: 'Сделайте Hoot удобным',
@@ -224,11 +224,11 @@ const FR: TutorialText = {
     },
     menu: {
       title: 'Se repérer',
-      body: 'Sur un téléphone, utilisez la barre en bas : Aujourd’hui, Souvenirs, Jeux et Plus. Sur un ordinateur, les mêmes choix se trouvent en haut de l’écran.',
+      body: "Hoot a quatre espaces : Aujourd’hui, Mon histoire, Jouer et Explorer. Sur un téléphone, ils sont en bas ; sur un ordinateur, à gauche.",
     },
     today: {
       title: 'Les cinq du jour et votre série',
-      body: 'Chaque jour, Hoot vous propose cinq petites choses à apprécier. Terminez-les et votre série progresse d’un jour. Revenez demain pour la poursuivre.',
+      body: "Cinq petites choses chaque jour, dans Explorer, sous Vos années. Terminez-les et votre série gagne un jour.",
     },
     memories: {
       title: 'Souvenirs',
@@ -236,7 +236,7 @@ const FR: TutorialText = {
     },
     extras: {
       title: 'Actualités, Réflexions et Favoris',
-      body: 'Actualités affiche les histoires du jour. Réflexions sont de douces pensées à méditer. Favoris garde chaque souvenir que vous avez choisi de conserver.',
+      body: "Actualités, Santé, Vos années et Réflexions sont dans Explorer. Les souvenirs gardés sont dans Réglages, sous Favoris.",
     },
     settings: {
       title: 'Rendez Hoot confortable',
@@ -315,11 +315,11 @@ const DE: TutorialText = {
     },
     menu: {
       title: 'So finden Sie sich zurecht',
-      body: 'Auf dem Telefon nutzen Sie die Leiste unten: Heute, Erinnerungen, Spiele und Mehr. Am Computer finden Sie dieselben Auswahlmöglichkeiten oben.',
+      body: "Hoot hat vier Bereiche: Heute, Mein Leben, Spielen und Entdecken. Auf dem Telefon sind sie unten, am Computer links.",
     },
     today: {
       title: 'Die fünf von heute und Ihre Serie',
-      body: 'Jeden Tag bietet Hoot Ihnen fünf kleine Dinge zum Genießen an. Erledigen Sie sie, dann wächst Ihre Serie um einen Tag. Kommen Sie morgen wieder, um sie fortzusetzen.',
+      body: "Jeden Tag fünf kleine Dinge, unter Entdecken bei Ihre Jahre. Danach wächst Ihre Serie um einen Tag.",
     },
     memories: {
       title: 'Erinnerungen',
@@ -327,7 +327,7 @@ const DE: TutorialText = {
     },
     extras: {
       title: 'Nachrichten, Besinnung und Gemerkt',
-      body: 'Unter Nachrichten finden Sie die Geschichten des Tages. Besinnung sind sanfte Gedanken zum Nachdenken. Gemerkt enthält alle Erinnerungen, die Sie aufbewahren wollten.',
+      body: "Nachrichten, Gesundheit, Ihre Jahre und Besinnung finden Sie unter Entdecken. Gemerkte Erinnerungen stehen in den Einstellungen unter Gemerkt.",
     },
     settings: {
       title: 'Hoot angenehm einrichten',
@@ -406,11 +406,11 @@ const IT: TutorialText = {
     },
     menu: {
       title: 'Come muoversi',
-      body: 'Sul telefono usi la barra in basso: Oggi, Ricordi, Giochi e Altro. Sul computer, le stesse scelte si trovano in alto.',
+      body: "Hoot ha quattro sezioni: Oggi, La mia storia, Gioca ed Esplora. Sul telefono sono in basso, sul computer a sinistra.",
     },
     today: {
       title: 'I cinque di oggi e la sua serie',
-      body: 'Ogni giorno Hoot le propone cinque piccole cose da godersi. Completandole, la sua serie cresce di un giorno. Torni domani per mantenerla.',
+      body: "Cinque piccole cose ogni giorno, in Esplora, sotto I tuoi anni. Completandole, la sua serie cresce di un giorno.",
     },
     memories: {
       title: 'Ricordi',
@@ -418,7 +418,7 @@ const IT: TutorialText = {
     },
     extras: {
       title: 'Notizie, Riflessioni e Preferiti',
-      body: 'Notizie mostra le storie di oggi. Le Riflessioni sono pensieri delicati su cui meditare. Preferiti raccoglie tutti i ricordi che ha scelto di conservare.',
+      body: "Notizie, Salute, I tuoi anni e Riflessioni sono in Esplora. I ricordi salvati sono nelle Impostazioni, in Preferiti.",
     },
     settings: {
       title: 'Rendi Hoot confortevole',
@@ -497,11 +497,11 @@ const PT: TutorialText = {
     },
     menu: {
       title: 'Como navegar',
-      body: 'No celular, use a barra de baixo: Hoje, Lembranças, Jogos e Mais. No computador, as mesmas opções ficam no topo.',
+      body: "O Hoot tem quatro áreas: Hoje, Minha história, Jogar e Explorar. No celular ficam embaixo; no computador, à esquerda.",
     },
     today: {
       title: 'Os cinco de hoje e sua sequência',
-      body: 'Todo dia o Hoot oferece cinco pequenas coisas para você curtir. Complete-as e sua sequência cresce um dia. Volte amanhã para mantê-la.',
+      body: "Cinco pequenas coisas por dia, em Explorar, em Seus anos. Complete-as e sua sequência cresce um dia.",
     },
     memories: {
       title: 'Lembranças',
@@ -509,7 +509,7 @@ const PT: TutorialText = {
     },
     extras: {
       title: 'Notícias, Reflexões e Guardadas',
-      body: 'Notícias mostra as histórias de hoje. Reflexões são pensamentos suaves para ponderar. Guardadas reúne todas as lembranças que você escolheu manter.',
+      body: "Notícias, Saúde, Seus anos e Reflexões ficam em Explorar. As lembranças guardadas ficam em Ajustes, em Guardadas.",
     },
     settings: {
       title: 'Deixe o Hoot confortável',
@@ -588,11 +588,11 @@ const ES: TutorialText = {
     },
     menu: {
       title: 'Cómo moverse',
-      body: 'En el teléfono, use la barra de abajo: Hoy, Recuerdos, Juegos y Más. En la computadora, las mismas opciones están arriba.',
+      body: "Hoot tiene cuatro secciones: Hoy, Mi historia, Jugar y Explorar. En el teléfono están abajo; en la computadora, a la izquierda.",
     },
     today: {
       title: 'Los cinco de hoy y su racha',
-      body: 'Cada día Hoot le ofrece cinco pequeñas cosas para disfrutar. Complételas y su racha crece un día. Vuelva mañana para seguir.',
+      body: "Cinco pequeñas cosas cada día, en Explorar, en Tus años. Complételas y su racha crece un día.",
     },
     memories: {
       title: 'Recuerdos',
@@ -600,7 +600,7 @@ const ES: TutorialText = {
     },
     extras: {
       title: 'Noticias, Reflexiones y Guardados',
-      body: 'Noticias muestra las historias de hoy. Reflexiones son pensamientos suaves para meditar. Guardados contiene todos los recuerdos que decidió conservar.',
+      body: "Noticias, Salud, Tus años y Reflexiones están en Explorar. Los recuerdos guardados están en Ajustes, en Guardados.",
     },
     settings: {
       title: 'Haga Hoot cómodo',
@@ -679,11 +679,11 @@ const HI: TutorialText = {
     },
     menu: {
       title: 'आसानी से चलें',
-      body: 'फ़ोन पर नीचे की पट्टी से चुनें: आज, यादें, खेल, और और। कंप्यूटर पर ये विकल्प ऊपर होते हैं।',
+      body: "Hoot में चार जगहें हैं: आज, मेरी कहानी, खेलें और और देखें। फ़ोन पर ये नीचे हैं, कंप्यूटर पर बाईं ओर।",
     },
     today: {
       title: 'आज के पाँच और आपकी लगातार दिनों की गिनती',
-      body: 'हर दिन Hoot आपके लिए आनंद लेने की पाँच छोटी चीज़ें लाता है। इन्हें पूरा करने पर आपकी लगातार दिनों की गिनती एक दिन बढ़ जाती है। उसे जारी रखने के लिए कल फिर आइए।',
+      body: "हर दिन पाँच छोटी चीज़ें: “और देखें” में, “आपके साल” के अंदर। पूरा करने पर गिनती एक दिन बढ़ती है।",
     },
     memories: {
       title: 'यादें',
@@ -691,7 +691,7 @@ const HI: TutorialText = {
     },
     extras: {
       title: 'समाचार, चिंतन और सहेजी गई',
-      body: 'समाचार में आज की ख़बरें दिखती हैं। चिंतन शांत मन से सोचने वाले विचार हैं। सहेजी गई में वे सब यादें रहती हैं जिन्हें आपने रखना चुना।',
+      body: "समाचार, सेहत, आपके साल और चिंतन, सब “और देखें” में हैं। सहेजी गई यादें सेटिंग्स में हैं।",
     },
     settings: {
       title: 'Hoot को आरामदायक बनाएँ',
@@ -770,11 +770,11 @@ const NE: TutorialText = {
     },
     menu: {
       title: 'कसरी चलाउने',
-      body: 'फोनमा तलको पट्टी प्रयोग गर्नुहोस्: आज, सम्झनाहरू, खेलहरू र थप। कम्प्युटरमा उही विकल्पहरू माथि हुन्छन्।',
+      body: "Hoot मा चार ठाउँ छन्: आज, मेरो कथा, खेल र हेर्नुहोस्। फोनमा तल, कम्प्युटरमा बायाँतिर।",
     },
     today: {
       title: 'आजका पाँच र तपाईंको निरन्तरता',
-      body: 'हरेक दिन Hoot ले रमाउनका लागि पाँचवटा सानो कुरा दिन्छ। ती पूरा गर्दा तपाईंको निरन्तरता एक दिन बढ्छ। यसलाई जारी राख्न भोलि फेरि आउनुहोस्।',
+      body: "हरेक दिन पाँच साना कुरा: “हेर्नुहोस्” मा, “तपाईंका वर्षहरू” भित्र। पूरा गर्दा निरन्तरता एक दिन बढ्छ।",
     },
     memories: {
       title: 'सम्झनाहरू',
@@ -782,7 +782,7 @@ const NE: TutorialText = {
     },
     extras: {
       title: 'समाचार, चिन्तन र सुरक्षित',
-      body: 'समाचारमा आजका खबर देखिन्छन्। चिन्तन भनेका शान्त मनले सोच्ने विचार हुन्। सुरक्षितमा तपाईंले राख्न रोज्नुभएका सबै सम्झनाहरू बस्छन्।',
+      body: "समाचार, स्वास्थ्य, तपाईंका वर्षहरू र चिन्तन “हेर्नुहोस्” मा छन्। सुरक्षित सम्झनाहरू सेटिङमा छन्।",
     },
     settings: {
       title: 'Hoot लाई आरामदायी बनाउनुहोस्',

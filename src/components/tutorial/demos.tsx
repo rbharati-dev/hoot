@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Logo from '../Logo';
+import { Icon } from '../Icon';
+import { storyStrings } from '../../lib/story/strings';
 import { Pointer, Stage, at, cellPt, type DemoProps, type Pt } from './kit';
 
 const START: Pt = [92, 98];
@@ -20,9 +22,11 @@ export function WelcomeDemo() {
   );
 }
 
-export function MenuDemo({ t, phone }: DemoProps) {
-  if (phone) {
-    const items: [string, string][] = [['☀', t.today], ['🖼', t.memories], ['🧩', t.games], ['⋯', t.more]];
+export function MenuDemo({ t, lang, phone }: DemoProps) {
+  const s = storyStrings(lang);
+  const items: [string, string][] = [['home', t.today], ['book', s.navStory], ['grid', s.navPlay], ['globe', s.navDiscover]];
+  const cls = (k: number) => (k === 1 ? 'a1' : k === 2 ? 'a2' : k === 3 ? 'a3' : '');
+  if (phone)
     return (
       <Stage>
         <div className="abs td-page" style={at(0, 0, 100, 70)}>
@@ -30,14 +34,10 @@ export function MenuDemo({ t, phone }: DemoProps) {
           <span className="td-line short" />
           <span className="td-line" />
         </div>
-        <div className="abs td-sheet s3" style={at(58, 24, 40, 44)}>
-          <span>{t.settings}</span>
-          <span>{t.help}</span>
-        </div>
         <div className="abs td-bar" style={at(0, 72, 100, 28)}>
           {items.map(([i, l], k) => (
-            <span key={k} className={`td-bi ${k === 1 ? 'a1' : k === 2 ? 'a2' : k === 3 ? 'a3' : ''}`}>
-              <b>{i}</b>
+            <span key={k} className={`td-bi ${cls(k)}`}>
+              <Icon name={i} size={22} />
               <i>{l}</i>
             </span>
           ))}
@@ -45,22 +45,19 @@ export function MenuDemo({ t, phone }: DemoProps) {
         <Pointer pts={[START, [37.5, 86], [62.5, 86], [87.5, 86]]} />
       </Stage>
     );
-  }
-  const tabs = [t.today, t.news, t.memories, t.games, t.saved];
-  const x = (i: number) => 3 + (i + 0.5) * (94 / 5);
   return (
     <Stage>
-      <div className="abs td-top" style={at(0, 0, 100, 26)}>
-        {tabs.map((l, k) => (
-          <span key={k} className={`td-tab ${k === 2 ? 'a1' : k === 3 ? 'a4' : ''}`}>{l}</span>
-        ))}
-      </div>
-      <div className="abs td-page" style={at(4, 36, 92, 60)}>
+      {items.map(([i, l], k) => (
+        <span key={k} className={`abs td-tab td-side ${cls(k)}`} style={at(2, 4 + k * 24, 34, 20)}>
+          <Icon name={i} size={22} /> {l}
+        </span>
+      ))}
+      <div className="abs td-page" style={at(40, 4, 57, 92)}>
         <span className="td-line" />
         <span className="td-line short" />
         <span className="td-line" />
       </div>
-      <Pointer pts={[START, [x(2), 13], [x(3), 13]]} />
+      <Pointer pts={[START, [19, 38], [19, 62], [19, 86]]} />
     </Stage>
   );
 }

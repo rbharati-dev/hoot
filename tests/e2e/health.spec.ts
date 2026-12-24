@@ -25,7 +25,7 @@ test('the Health tab shows one tip at a time, with topics, Next and Back', async
   await expect(page.locator('.health-card h2')).toBeVisible();
   await expect(page.locator('.health-card .type')).toHaveText('Menopause'); // "For you" leads with menopause; intimacy stays under its own button
   await expect(page.getByText('General information, not medical advice').first()).toBeVisible();
-  await expect(page.getByText('General information, not medical advice')).toHaveCount(2); // at the top and under the tips
+  await expect(page.getByText('General information, not medical advice')).toHaveCount(1); // said once, at the top
 
   const first = await page.locator('.health-card h2').textContent();
   await page.getByRole('button', { name: 'Next tip' }).click();
@@ -45,9 +45,8 @@ test('the Health tab shows one tip at a time, with topics, Next and Back', async
 
 test('Health on a phone, in Spanish, without sideways scrolling', async ({ page }) => {
   await open(page, 'es', { width: 390, height: 844 });
-  // Health is under Más (More) on a phone.
-  await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name: 'Más' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Salud' }).click();
+  await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name: 'Explorar' }).click();
+  await page.locator('.explore-grid').getByRole('button', { name: 'Salud' }).click();
   await expect(page.getByRole('heading', { name: 'Salud', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Para ti' })).toBeVisible();
   await expect(page.locator('.health-card .type')).toHaveText('Menopausia');
@@ -74,7 +73,7 @@ test('new research leads the Health tab, with its source, a link out and an anim
 
 test('sexual health appears only under Intimacy & desire, never in For you or New research', async ({ page }) => {
   const now = new Date().toISOString();
-  const errors = await open(page, 'en', undefined, [
+  const errors = await open(page, 'en', { width: 1600, height: 950 }, [
     { id: 'n1', title: 'Libido study', summary: 'A study about sex later in life, long enough to show here.', image: '', source: 'S', url: 'https://example.org/1', topic: 'mood', published: now, intimate: true },
     { id: 'n2', title: 'Walking study', summary: 'A study about walking later in life, long enough to show here.', image: '', source: 'S', url: 'https://example.org/2', topic: 'strength', published: now },
   ]);

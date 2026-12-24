@@ -5,6 +5,7 @@ import { addRevision, createMemory, questionEvent, updateMemory } from '../../li
 import { count } from '../../lib/telemetry';
 import { toast } from '../../lib/toast';
 import type { Prompt } from './Recorder';
+import Scene from '../Scene';
 
 /** For anyone who would rather type: the same memory, written instead of spoken. */
 export default function WriteStory({ s, prompt, onSaved, onClose }: { s: StoryStrings; prompt: Prompt; onSaved: (id: string) => void; onClose: () => void }) {
@@ -21,12 +22,12 @@ export default function WriteStory({ s, prompt, onSaved, onClose }: { s: StorySt
   };
   return (
     <section className="recorder write" aria-labelledby="w-q">
-      <p className="rec-kicker">{s.writeTitle}</p>
+      <Scene of={prompt.chapterId ?? 'beginnings'} className="rec-photo" />
+      <div className="rec-main">
       <h1 id="w-q" className="rec-question">
         {prompt.title}
       </h1>
       {prompt.text && <p className="rec-hint">{prompt.text}</p>}
-      <p className="muted">{s.writeHint}</p>
       <label className="field">
         <span>{s.storyTitleLabel}</span>
         <input className="text-input" value={title} onChange={e => setTitle(e.target.value)} maxLength={120} />
@@ -39,9 +40,10 @@ export default function WriteStory({ s, prompt, onSaved, onClose }: { s: StorySt
         <button className="btn primary big" onClick={() => void save()} disabled={!text.trim()}>
           <Icon name="check" size={24} /> {s.saveWriting}
         </button>
-        <button className="btn quiet" onClick={onClose}>
+        <button className="btn" onClick={onClose}>
           {s.cancel}
         </button>
+      </div>
       </div>
     </section>
   );

@@ -45,6 +45,8 @@ function run<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore)
 
 export const kvGet = <T>(key: string) => run<T | undefined>('kv', 'readonly', s => s.get(key));
 export const kvSet = (key: string, value: unknown) => run('kv', 'readwrite', s => s.put(value, key));
+export const kvDelete = (key: string) => run('kv', 'readwrite', s => s.delete(key));
+export const kvKeys = () => run<IDBValidKey[]>('kv', 'readonly', s => s.getAllKeys());
 
 export const fileGet = (id: string) => run<Blob | undefined>('files', 'readonly', s => s.get(id));
 export const filePut = (id: string, blob: Blob) => run('files', 'readwrite', s => s.put(blob, id));

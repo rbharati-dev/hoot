@@ -23,17 +23,16 @@ export default function StorySettings({ s, profile, setProfile, uid }: { s: Stor
         <input className="text-input" maxLength={40} value={profile.name ?? ''} onChange={e => setProfile({ ...profile, name: e.target.value.slice(0, 40) })} />
       </label>
 
-      <fieldset className="field">
-        <legend>{s.offLimitsLabel}</legend>
-        <p className="muted">{s.offLimitsHint}</p>
-        <div className="chip-row">
+      <details className="fold">
+        <summary>{s.offLimitsLabel}</summary>
+        <div className="chip-row" role="group" aria-label={s.offLimitsLabel}>
           {CATEGORIES.map(c => (
             <button key={c} className={story.offLimits.includes(c) ? 'chip active' : 'chip'} aria-pressed={story.offLimits.includes(c)} onClick={() => toggle(c)}>
               {story.offLimits.includes(c) && <Icon name="eyeOff" size={18} />} {(s as unknown as Record<string, string>)[`cat_${c}`]}
             </button>
           ))}
         </div>
-      </fieldset>
+      </details>
 
       {storyBackendOn() && (
         <>
@@ -54,12 +53,14 @@ export default function StorySettings({ s, profile, setProfile, uid }: { s: Stor
         </>
       )}
 
-      <h3>{s.privacyTitle}</h3>
+      <details className="fold">
+      <summary>{s.privacyTitle}</summary>
       <ul className="privacy-points">
         {s.privacyPoints.map((p, i) => (
           <li key={i}>{p}</li>
         ))}
       </ul>
+      </details>
 
       {uid && storyBackendOn() && (
         <details className="admin-report">

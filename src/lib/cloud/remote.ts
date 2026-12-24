@@ -54,11 +54,15 @@ export const firestoreRemote: RemoteStore = {
   async deleteAll(uid) {
     const { db } = await cloud();
     const { collection, getDocs, writeBatch, doc } = await import('firebase/firestore');
-    const snap = await getDocs(collection(db, 'users', uid, 'data'));
-    const batch = writeBatch(db);
-    snap.forEach(d => batch.delete(d.ref));
-    batch.delete(doc(db, 'users', uid));
-    await batch.commit();
+    // Progress and life stories; a batch holds at most 500 changes.
+    const [data, stories] = await Promise.all([getDocs(collection(db, 'users', uid, 'data')), getDocs(collection(db, 'users', uid, 'stories'))]);
+    const refs = [...data.docs, ...stories.docs].map(d => d.ref);
+    refs.push(doc(db, 'users', uid));
+    for (let i = 0; i < refs.length; i += 400) {
+      const batch = writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => batch.delete(r));
+      await batch.commit();
+    }
   },
 };
 

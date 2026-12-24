@@ -4,6 +4,7 @@
 // When accounts aren't configured in this build (no Firebase settings),
 // `available` is false and everything else is inert: the app works exactly
 // as before, on this device only.
+import { eraseStories } from '../lib/story/store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import { cloud, cloudConfigured } from '../lib/cloud/firebase';
@@ -252,7 +253,9 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
       async deleteAccount(password) {
         const a = await import('../lib/cloud/auth');
         const e = await getEngine();
+        const gone = uidRef.current;
         await a.deleteAccount(uid => e.deleteRemote(uid), password);
+        if (gone) await eraseStories(gone).catch(() => undefined);
         e.detach();
         uidRef.current = null;
         setAccount(null);

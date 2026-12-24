@@ -70,11 +70,7 @@ export default function Health({ t, lang }: { t: Strings; lang: Lang }) {
   return (
     <div className="health">
       <div className="health-head">
-        <h1 className="with-icon">
-          <Icon name="health" size={32} />
-          {t.health}
-        </h1>
-        <p className="muted">{t.healthIntro}</p>
+        <h1>{t.health}</h1>
         <p className="health-disclaimer top">{t.healthDisclaimer}</p>
       </div>
 
@@ -106,7 +102,6 @@ export default function Health({ t, lang }: { t: Strings; lang: Lang }) {
         </button>
       </div>
 
-      <p className="muted small health-disclaimer">{t.healthDisclaimer}</p>
     </div>
   );
 }

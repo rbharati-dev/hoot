@@ -42,11 +42,7 @@ export default function Reflections({ t, lang, profile }: { t: Strings; lang: La
   return (
     <div className="reflections">
       <div className="reflections-head">
-        <h1 className="with-icon">
-          <Icon name="reflections" size={32} />
-          {t.reflections}
-        </h1>
-        <p className="muted">{t.reflectionsIntro}</p>
+        <h1>{t.reflections}</h1>
       </div>
       <MemoryCard t={t} lang={lang} card={card} age={card.year - profile.born} hideAge>
         <div className="actions">

@@ -163,7 +163,7 @@ export default function Tutorial({ lang, steps = TOUR_STEPS, startAt = 0, onClos
       </div>
       <div className="tut-main">
         <div className="tut-card" key={id} aria-live="polite">
-          {DEMOS[id]({ t, phone })}
+          {DEMOS[id]({ t, lang, phone })}
           <h2 id={headId} ref={heading} tabIndex={-1}>
             {s.title}
           </h2>

@@ -1,3 +1,4 @@
+import { menu } from './nav';
 import { expect, test, type Page } from '@playwright/test';
 
 async function open(page: Page, lang = 'en', size = { width: 1280, height: 900 }, firstTime = false) {
@@ -16,8 +17,8 @@ async function open(page: Page, lang = 'en', size = { width: 1280, height: 900 }
   return errors;
 }
 
-const openSolitaire = async (page: Page, games = 'Games', name = 'Solitaire') => {
-  await page.getByRole('button', { name: games }).last().click();
+const openSolitaire = async (page: Page, games = 'Play', name = 'Solitaire') => {
+  await menu(page).getByRole('button', { name: games }).click();
   await page.locator('.game-tile', { hasText: name }).click();
 };
 
@@ -68,7 +69,7 @@ test('face-down cards say what to do, and the deck starts again when it runs out
 
 test('Solitaire in French, and on a phone with no sideways scrolling', async ({ page }) => {
   await open(page, 'fr', { width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Jeux' }).last().click();
+  await menu(page).getByRole('button', { name: 'Jouer' }).click();
   await page.locator('.game-tile', { hasText: 'Réussite' }).click();
   await expect(page.locator('.solitaire')).toContainText('Montez les quatre piles');
   await expect(page.getByRole('button', { name: 'Annuler' })).toBeDisabled();

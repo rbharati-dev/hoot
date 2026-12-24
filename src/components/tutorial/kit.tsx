@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import type { Lang } from '../../lib/data';
 import type { Strings } from '../../lib/i18n';
 
 // Shared pieces for the tutorial demos. A demo is a small fake board inside a
@@ -10,6 +11,7 @@ import type { Strings } from '../../lib/i18n';
 
 export type Pt = [number, number];
 export interface DemoProps {
+  lang: Lang;
   t: Strings;
   phone: boolean;
 }

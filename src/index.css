@@ -590,7 +590,7 @@ img, iframe, video { max-width: 100%; }
    like a CD sliding out of its tray. */
 .feed-stage { position: relative; }
 .feed-rail { display: none; }
-@media (min-width: 1100px) {
+@media (min-width: 1340px) {
   .feed-stage > .memory { position: relative; z-index: 2; }
   .feed-rail { display: block; position: absolute; top: 0; bottom: 0; }
   .feed-rail.left { right: calc(100% + 24px); width: 132px; }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { menu, openPage } from './nav';
 
 const STEPS = 7; // the tour: getting around Hoot, not how to play each game
 
@@ -21,7 +22,7 @@ async function openTour(page: Page) {
     localStorage.setItem('hoot.profile', JSON.stringify({ born: 1952, country: 'ca', likes: [], hideHeavy: false }));
   });
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Help' }).click();
+  await openPage(page, 'Help');
   await page.getByRole('button', { name: /Watch the tutorial/ }).click();
 }
 
@@ -29,7 +30,7 @@ test('a new visitor is not shown the tour', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Canada' }).click();
   await page.getByRole('button', { name: 'Show my memories' }).click();
-  await expect(page.getByRole('button', { name: 'Tell my story' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record' })).toBeVisible();
   await expect(page.locator('.tut')).toHaveCount(0);
 });
 
@@ -69,7 +70,7 @@ test('Help has a Watch the tutorial button, and arrows and Escape work', async (
   await page.addInitScript(() => localStorage.setItem('hoot.seenIntro', 'true'));
   await page.goto('/?born=1952&c=us');
   await expect(page.locator('.tut')).toHaveCount(0); // existing users are not interrupted
-  await page.getByRole('navigation').getByRole('button', { name: 'Help' }).click();
+  await openPage(page, 'Help');
   await page.getByRole('button', { name: 'Watch the tutorial' }).click();
   const tut = page.locator('.tut');
   await expect(page.getByTestId('tutorial-step')).toHaveText(`Step 1 of ${STEPS}`);
@@ -87,8 +88,7 @@ test('on a phone the tutorial fits without sideways scrolling', async ({ page })
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem('hoot.seenIntro', 'true'));
   await page.goto('/?born=1952&c=us');
-  await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name: 'More' }).click();
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: 'Help' }).click();
+  await openPage(page, 'Help');
   await page.getByRole('button', { name: 'Watch the tutorial' }).click();
   const tut = page.locator('.tut');
   for (let n = 1; n <= STEPS; n++) {
@@ -118,7 +118,7 @@ test('"How to play" inside a game opens that game’s tutorial step', async ({ p
   });
   await page.goto('/');
   for (const game of ['Sudoku', 'Chess', 'Word search', 'Crossword']) {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Games' }).click();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Play' }).click();
     await page.locator('.game-tile', { hasText: game }).click();
     await page.getByRole('button', { name: /How to play/ }).click();
     const dlg = page.getByRole('dialog');
@@ -132,17 +132,17 @@ test('"How to play" inside a game opens that game’s tutorial step', async ({ p
   }
 });
 
-test('the desktop menu shows each item with its icon and its name, life story first', async ({ page }) => {
+test('the desktop menu shows each item with its icon and its name, Settings last', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('hoot.seenIntro', 'true');
     localStorage.setItem('hoot.profile', JSON.stringify({ born: 1955, country: 'ca', likes: [], hideHeavy: false }));
   });
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main' });
-  const names = ['Today', 'My Life Story', 'Tell a Story', 'Discover', 'Games', 'Settings', 'Help'];
+  const nav = menu(page);
+  const names = ['Today', 'My Story', 'Play', 'Explore', 'Settings'];
   await expect(nav.getByRole('button')).toHaveText(names);
   for (const name of names) await expect(nav.getByRole('button', { name }).locator('svg')).toHaveCount(1);
-  await nav.getByRole('button', { name: 'Games' }).click();
-  await expect(nav.getByRole('button', { name: 'Games' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
+  await nav.getByRole('button', { name: 'Play' }).click();
+  await expect(nav.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'Play', level: 1 })).toBeVisible();
 });
