@@ -146,7 +146,7 @@ export default function LifeStory({
                 const n = memoriesIn(story, c.id).filter(hasContent).length;
                 return (
                   <li key={c.id} className="paper photo-tile">
-                    <Scene of={c.preset ?? c.id} credit={false} sizes="(min-width: 760px) 260px, 50vw" />
+                    <Scene of={c.preset ?? c.id} sizes="(min-width: 760px) 260px, 50vw" />
                     <button className="photo-tile-go" onClick={() => setView(`ch:${c.id}`)}>
                       <span>{chapterTitle(s, c)}</span>
                       {n > 0 && (
