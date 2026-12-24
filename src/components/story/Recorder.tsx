@@ -9,6 +9,7 @@ import type { StoryStrings } from '../../lib/story/strings-en';
 import { count } from '../../lib/telemetry';
 import { toast } from '../../lib/toast';
 import Waveform from './Waveform';
+import Scene from '../Scene';
 import ConsentDialog from './ConsentDialog';
 
 /** Long stories are saved in parts of this length (each part stays small enough to process). */
@@ -238,7 +239,9 @@ export default function Recorder({
 
   return (
     <section className={`recorder phase-${phase}`} aria-labelledby="rec-q">
-      <p className="rec-kicker">{prompt.kicker ?? s.todaysQuestion}</p>
+      <Scene of={prompt.chapterId ?? memoryById(existing)?.chapterId ?? 'beginnings'} className="rec-photo" />
+      <div className="rec-main">
+      {prompt.kicker && <p className="kicker">{prompt.kicker}</p>}
       <h1 id="rec-q" className="rec-question">
         {prompt.title}
       </h1>
@@ -246,24 +249,22 @@ export default function Recorder({
 
       {(phase === 'intro' || phase === 'starting') && (
         <div className="rec-stage">
-          <p className="rec-lead">{s.beforeTitle}</p>
           <button className="mic-button" onClick={() => void begin()} disabled={phase === 'starting'} aria-describedby="rec-mic-explain">
             <Icon name="mic" size={56} />
             <span>{s.startRecording}</span>
           </button>
-          <p id="rec-mic-explain" className="rec-small">
-            {s.micExplain}
+          <p id="rec-mic-explain" className="sr-only">
+            {s.micExplain} {uid && storyBackendOn() ? s.privacyCloud : s.privacyLocal}
           </p>
           <p className="rec-small rec-privacy">
-            <Icon name="lock" size={20} /> {uid && storyBackendOn() ? s.privacyCloud : s.privacyLocal}
+            <Icon name="lock" size={20} /> {s.privateShort}
           </p>
           <div className="rec-alt">
-            <button className="btn quiet" onClick={onWrite}>
-              <Icon name="pen" size={22} />
+            <button className="btn" onClick={onWrite}>
               {s.ratherWrite}
             </button>
-            <button className="btn quiet" onClick={onClose}>
-              {s.cancel}
+            <button className="btn" onClick={onClose}>
+              {s.backToStory}
             </button>
           </div>
         </div>
@@ -296,13 +297,12 @@ export default function Recorder({
         <div className="rec-stage">
           <p className={`rec-status ${phase}`} aria-live="polite">
             <span className="rec-dot" aria-hidden="true" />
-            {phase === 'recording' ? s.recording : s.paused}
+            <span>{phase === 'recording' ? s.recording : s.paused}</span>
             <span className="rec-time" aria-label={clock(elapsed)}>
               {clock(elapsed)}
             </span>
           </p>
           <Waveform level={() => rec.current?.level() ?? 0} active={phase === 'recording'} />
-          <p className="rec-lead">{phase === 'recording' ? s.listening : s.pausedNote}</p>
           {note && <p className="rec-small" role="status">{note}</p>}
           <div className="rec-controls">
             {phase === 'recording' ? (
@@ -395,6 +395,8 @@ export default function Recorder({
           </div>
         </div>
       )}
+
+      </div>
 
       {consent && (
         <ConsentDialog

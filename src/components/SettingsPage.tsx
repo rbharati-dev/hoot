@@ -13,6 +13,10 @@ function countryName(cc: string, lang: string): string {
   }
 }
 import { Icon } from './Icon';
+import InstallCard from './InstallCard';
+import { eraseStories, getStory, liveMemories } from '../lib/story/store';
+import { hasContent } from '../lib/story/stats';
+import { fmt, storyStrings } from '../lib/story/strings';
 import AccountSection from './AccountSection';
 import { useAccount } from './AccountProvider';
 import type { AccountView } from './AccountSheet';
@@ -24,9 +28,10 @@ interface Props {
   profile: Profile;
   setProfile: (p: Profile | null) => void;
   openAccount: (v: AccountView) => void;
+  go: (tab: 'saved' | 'progress' | 'help') => void;
 }
 
-export default function SettingsPage({ t, settings, setSettings, profile, setProfile, openAccount }: Props) {
+export default function SettingsPage({ t, settings, setSettings, profile, setProfile, openAccount, go }: Props) {
   const { available, account } = useAccount();
   const [copied, setCopied] = useState(false);
   const url = shareFeedUrl(profile, settings.lang);
@@ -47,10 +52,16 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
 
   return (
     <div className="settings">
-      <h1 className="with-icon">
-        <Icon name="settings" size={32} />
-        {t.settings}
-      </h1>
+      <h1>{t.settings}</h1>
+
+      <div className="row settings-links">
+        {(['saved', 'progress', 'help'] as const).map(x => (
+          <button key={x} className="btn" onClick={() => go(x)}>
+            <Icon name={x} size={24} />
+            {t[x]}
+          </button>
+        ))}
+      </div>
 
       <AccountSection t={t} lang={settings.lang} openAccount={openAccount} />
 
@@ -84,7 +95,6 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
 
       <section>
         <h2 className="with-icon"><Icon name="contrast" size={28} />{t.highContrast}</h2>
-        <p className="muted">{t.highContrastBody}</p>
         <div className="segmented" role="group" aria-label={t.highContrast}>
           {[false, true].map(v => (
             <button key={String(v)} className={(settings.contrast === true) === v ? 'chip active' : 'chip'} aria-pressed={(settings.contrast === true) === v} onClick={() => setSettings({ ...settings, contrast: v })}>
@@ -171,10 +181,8 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
             </select>
           </label>
         </div>
-        <p className="label with-icon">
-          <Icon name="heart" size={22} />
-          {t.interests}
-        </p>
+        <details className="fold">
+        <summary>{t.interests}</summary>
         <div className="checks">
           {INTERESTS.map(i => (
             <label key={i} className="check">
@@ -191,10 +199,13 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
           <input type="checkbox" checked={profile.hideHeavy} onChange={e => update({ hideHeavy: e.target.checked })} />
           <span>{t.hideHeavy}</span>
         </label>
+        </details>
       </section>
 
-      <section>
-        <h2 className="with-icon"><Icon name="share" size={28} />{t.shareFeed}</h2>
+      <InstallCard t={t} always />
+
+      <details className="fold">
+        <summary>{t.shareFeed}</summary>
         <p className="muted">{t.shareFeedBody}</p>
         <input className="link-box" readOnly value={url} onFocus={e => e.target.select()} aria-label={t.shareFeed} />
         <div className="row">
@@ -207,7 +218,7 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
             {t.email}
           </a>
         </div>
-      </section>
+      </details>
 
       <section>
         <p className="muted">{available ? t.privacyAccount : t.privacy}</p>
@@ -215,8 +226,12 @@ export default function SettingsPage({ t, settings, setSettings, profile, setPro
         {!account && (
         <button
           className="btn quiet"
-          onClick={() => {
+          onClick={async () => {
             if (window.confirm(t.resetConfirm)) {
+              // Stories are the person's own words and voice: ask about them by name.
+              const n = liveMemories(getStory()).filter(hasContent).length;
+              if (n && !window.confirm(fmt(storyStrings(settings.lang), 'eraseStories', { n }))) return;
+              await eraseStories(null).catch(() => undefined);
               try {
                 Object.keys(localStorage)
                   .filter(k => k.startsWith('hoot.'))

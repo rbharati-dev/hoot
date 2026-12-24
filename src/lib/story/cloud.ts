@@ -8,7 +8,7 @@
 import { cloud, cloudConfigured, useEmulator } from '../cloud/firebase';
 import { fileGet } from './idb';
 import { extFor } from './recorder';
-import { addRevision, getStory, liveMemories, memoryById, replaceStory, updateMemory, updateRecording } from './store';
+import { addRevision, getStory, liveMemories, memoryById, replaceStory, storyOwner, updateMemory, updateRecording } from './store';
 import type { EditStyle, Memory, Recording, StoryState, Suggested } from './types';
 
 const env = import.meta.env;
@@ -31,18 +31,18 @@ async function extras() {
 
 // ------------------------------------------------------------ text sync
 const META_ID = 'story_meta';
-const PUSHED_KEY = 'hoot.story.pushed';
+const pushedKey = (uid: string) => `hoot.story.pushed.${uid}`;
 type Pushed = Record<string, number>;
-const readPushed = (): Pushed => {
+const readPushed = (uid: string): Pushed => {
   try {
-    return JSON.parse(localStorage.getItem(PUSHED_KEY) ?? '{}') as Pushed;
+    return JSON.parse(localStorage.getItem(pushedKey(uid)) ?? '{}') as Pushed;
   } catch {
     return {};
   }
 };
-const writePushed = (p: Pushed) => {
+const writePushed = (uid: string, p: Pushed) => {
   try {
-    localStorage.setItem(PUSHED_KEY, JSON.stringify(p));
+    localStorage.setItem(pushedKey(uid), JSON.stringify(p));
   } catch {
     /* ignore */
   }
@@ -58,11 +58,13 @@ export async function syncStories(uid: string): Promise<void> {
   const { db, fs } = await extras();
   const col = fs.collection(db, 'users', uid, 'stories');
   const snap = await fs.getDocs(col);
+  // Only ever this person's stories (someone may have signed out meanwhile).
+  if (storyOwner() !== uid) return;
   const s = getStory();
   const local = new Map(s.memories.map(m => [m.id, m]));
   const merged: Memory[] = [];
   type Meta = Pick<StoryState, 'chapters' | 'book' | 'questions' | 'offLimits' | 'style' | 'photos'>;
-  const metaBox: { v: Meta | null } = { v: null };
+  const metaBox: { v: Meta | null; raw: string } = { v: null, raw: '' };
   const remoteIds = new Set<string>();
   snap.forEach(d => {
     const raw = d.get('json');
@@ -75,6 +77,7 @@ export async function syncStories(uid: string): Promise<void> {
     }
     if (d.id === META_ID) {
       metaBox.v = v as Meta;
+      metaBox.raw = raw;
       return;
     }
     const r = v as Memory;
@@ -97,10 +100,12 @@ export async function syncStories(uid: string): Promise<void> {
     next.questions = { ...m.questions, ...s.questions };
     next.photos = { ...m.photos, ...s.photos };
   }
-  await replaceStory(next);
+  // Only when something really changed: replacing the state wakes this sync up
+  // again, so doing it every time would sync for ever.
+  if (JSON.stringify(next) !== JSON.stringify(s)) await replaceStory(next);
 
   // Push what changed here since last time.
-  const pushed = readPushed();
+  const pushed = readPushed(uid);
   for (const mem of next.memories) {
     if (pushed[mem.id] === mem.updatedAt && remoteIds.has(mem.id)) continue;
     const ref = fs.doc(db, 'users', uid, 'stories', mem.id);
@@ -108,8 +113,8 @@ export async function syncStories(uid: string): Promise<void> {
     pushed[mem.id] = mem.updatedAt;
   }
   const metaJson = JSON.stringify({ chapters: next.chapters, book: next.book, questions: next.questions, offLimits: next.offLimits, style: next.style, photos: next.photos });
-  await fs.setDoc(fs.doc(db, 'users', uid, 'stories', META_ID), { json: metaJson, updatedAt: fs.serverTimestamp() });
-  writePushed(pushed);
+  if (metaJson !== metaBox.raw) await fs.setDoc(fs.doc(db, 'users', uid, 'stories', META_ID), { json: metaJson, updatedAt: fs.serverTimestamp() });
+  writePushed(uid, pushed);
 }
 
 // ------------------------------------------------------------ recordings

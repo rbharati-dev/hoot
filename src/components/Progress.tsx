@@ -37,7 +37,6 @@ export default function Progress({ t, lang }: { t: Strings; lang: Lang }) {
           <Icon name="progress" size={32} />
           {t.progress}
         </h1>
-        <p className="muted">{t.progressIntro}</p>
         <ShareWeek t={t} className="btn primary" />
       </header>
 

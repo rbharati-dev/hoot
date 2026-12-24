@@ -259,9 +259,7 @@ export default function MemoryPage({
               <p key={i}>{p}</p>
             ))}
           </div>
-        ) : (
-          <p className="muted">{s.writeHint}</p>
-        )}
+        ) : null}
         {editing !== 'story' && (
           <div className="row">
             <button

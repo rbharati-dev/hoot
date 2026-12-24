@@ -3,7 +3,7 @@
 // processing, and the server is switched on, upload it and follow its progress.
 import { filePut, askPersistence } from './idb';
 import { discardPieces, type Finished } from './recorder';
-import { addRecording, createMemory, getStory, memoryById, questionEvent, flushed } from './store';
+import { addRecording, createMemory, getStory, memoryById, questionEvent, flushed, storyOwner } from './store';
 import { storyBackendOn, uploadRecording, watchRecording } from './cloud';
 import type { Recording } from './types';
 import { count } from '../telemetry';
@@ -36,7 +36,7 @@ export const canProcess = (uid: string | null | undefined) => !!uid && storyBack
 
 /** Uploads anything waiting and follows anything in progress. Safe to call often. */
 export async function pumpUploads(uid: string, lang: string) {
-  if (!canProcess(uid)) return;
+  if (!canProcess(uid) || storyOwner() !== uid) return;
   const s = getStory();
   for (const m of s.memories) {
     if (m.deleted) continue;

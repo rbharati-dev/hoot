@@ -1,3 +1,4 @@
+import { menu } from './nav';
 import { expect, test, type Page } from '@playwright/test';
 
 // Chess, end to end in a real browser: the board's geometry at many screen
@@ -15,7 +16,7 @@ async function openChess(page: Page, size?: { width: number; height: number }) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Games' }).last().click();
+  await menu(page).getByRole('button', { name: 'Play' }).click();
   await page.locator('.game-tile', { hasText: 'Chess' }).click();
   await expect(page.locator('.board .sq')).toHaveCount(64);
   return errors;
@@ -302,7 +303,7 @@ test('Play again starts a fresh game as often as you like', async ({ page }) => 
     localStorage.setItem('hoot.profile', JSON.stringify({ born: 1955, country: 'ca', likes: [], hideHeavy: false }));
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Games' }).last().click();
+  await menu(page).getByRole('button', { name: 'Play' }).click();
   await page.locator('.game-tile', { hasText: 'Chess' }).click();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Play again' }).click();
   await expect(page.locator('.board')).toBeVisible();

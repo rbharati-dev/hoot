@@ -16,7 +16,7 @@
    },
    "de": {
     "title": "Was ist eine Ihrer frühesten Erinnerungen?",
-    "text": "Wo warst du? Wer war da? Was sehen Sie, wenn Sie es sich vorstellen?"
+    "text": "Wo waren Sie? Wer war da? Was sehen Sie, wenn Sie es sich vorstellen?"
    },
    "it": {
     "title": "Qual è uno dei tuoi primi ricordi?",
@@ -48,7 +48,7 @@
   "text": "The rooms, the kitchen, the view from a window, the sounds and smells.",
   "t": {
    "ru": {
-    "title": "Как выглядел дом, в котором ты вырос?",
+    "title": "Как выглядел дом вашего детства?",
     "text": "Комнаты, кухня, вид из окна, звуки и запахи."
    },
    "fr": {
@@ -90,15 +90,15 @@
   "t": {
    "ru": {
     "title": "В какие игры вы играли в детстве?",
-    "text": "С кем ты играл и где? Были ли какие-то правила, которые знали только твои друзья?"
+    "text": "С кем вы играли и где? Были ли правила, которые знали только ваши друзья?"
    },
    "fr": {
     "title": "À quels jeux jouiez-vous quand vous étiez enfant ?",
-    "text": "Avec qui as-tu joué et où ? Y avait-il des règles que seuls vos amis connaissaient ?"
+    "text": "Avec qui jouiez-vous, et où ? Y avait-il des règles que seuls vos amis connaissaient ?"
    },
    "de": {
-    "title": "Welche Spiele hast du als Kind gespielt?",
-    "text": "Mit wem hast du gespielt und wo? Gab es Regeln, die nur deine Freunde kannten?"
+    "title": "Welche Spiele haben Sie als Kind gespielt?",
+    "text": "Mit wem haben Sie gespielt und wo? Gab es Regeln, die nur Ihre Freunde kannten?"
    },
    "it": {
     "title": "A quali giochi giocavi da bambino?",
@@ -213,14 +213,14 @@
   "t": {
    "ru": {
     "title": "Каким был ваш район?",
-    "text": "Магазины, улица, соседи ты помнишь."
+    "text": "Магазины, улица, соседи, которых вы помните."
    },
    "fr": {
     "title": "Comment était votre quartier ?",
     "text": "Les commerces, la rue, les voisins dont vous vous souvenez."
    },
    "de": {
-    "title": "Wie war deine Nachbarschaft?",
+    "title": "Wie war Ihre Nachbarschaft?",
     "text": "Die Geschäfte, die Straße, die Nachbarn, an die man sich erinnert."
    },
    "it": {
@@ -589,7 +589,7 @@
     "text": "D’où vient ce rêve et que devient-il ?"
    },
    "de": {
-    "title": "Wovon hast du geträumt, als du jung warst?",
+    "title": "Was wollten Sie werden, als Sie jung waren?",
     "text": "Woher kam dieser Traum und was wurde daraus?"
    },
    "it": {
@@ -630,7 +630,7 @@
     "text": "Qu'avez-vous fait ensemble ? Êtes-vous toujours en contact ?"
    },
    "de": {
-    "title": "Wer waren deine engsten Freunde als Kind?",
+    "title": "Wer waren Ihre engsten Freunde als Kind?",
     "text": "Was habt ihr zusammen gemacht? Sind Sie noch in Kontakt?"
    },
    "it": {
@@ -664,15 +664,15 @@
   "t": {
    "ru": {
     "title": "Каким был школьный день, когда вы были маленькими?",
-    "text": "Как вы туда попали? Что ты ел на обед? Что ты носил?"
+    "text": "Как вы туда добирались? Что вы ели на обед? Что вы носили?"
    },
    "fr": {
     "title": "Comment se déroulait une journée d’école quand vous étiez jeune ?",
-    "text": "Comment en êtes-vous arrivé là ? Qu'as-tu mangé au déjeuner ? Qu'est-ce que tu portais ?"
+    "text": "Comment y alliez-vous ? Que mangiez-vous le midi ? Que portiez-vous ?"
    },
    "de": {
     "title": "Wie war ein Schultag, als Sie jung waren?",
-    "text": "Wie bist du dorthin gekommen? Was hast du zu Mittag gegessen? Was hast du getragen?"
+    "text": "Wie kamen Sie dorthin? Was gab es zu Mittag? Was hatten Sie an?"
    },
    "it": {
     "title": "Com'era la giornata scolastica quando eri giovane?",
@@ -745,15 +745,15 @@
   "text": "What choices did you face, and who helped you decide?",
   "t": {
    "ru": {
-    "title": "Что произошло, когда ты закончил школу?",
+    "title": "Что было, когда вы окончили школу?",
     "text": "С каким выбором вы столкнулись, и кто помог вам принять решение?"
    },
    "fr": {
-    "title": "Que s’est-il passé quand tu as fini l’école ?",
+    "title": "Que s’est-il passé quand vous avez fini l’école ?",
     "text": "À quels choix avez-vous été confronté et qui vous a aidé à prendre une décision ?"
    },
    "de": {
-    "title": "Was geschah, als du mit der Schule fertig warst?",
+    "title": "Was geschah, als Sie mit der Schule fertig waren?",
     "text": "Vor welchen Entscheidungen standen Sie und wer hat Ihnen bei der Entscheidung geholfen?"
    },
    "it": {
@@ -786,7 +786,7 @@
   "text": "Where did you hear it — the radio, a dance, a friend’s records?",
   "t": {
    "ru": {
-    "title": "Какую музыку ты любил в подростковом возрасте?",
+    "title": "Какую музыку вы любили в юности?",
     "text": "Где вы это услышали — по радио, на танцах, в пластинках друга?"
    },
    "fr": {
@@ -794,8 +794,8 @@
     "text": "Où l’avez-vous entendu : la radio, une danse, les disques d’un ami ?"
    },
    "de": {
-    "title": "Welche Musik hast du als Teenager geliebt?",
-    "text": "Wo hast du es gehört – im Radio, bei einem Tanz, auf den Platten eines Freundes?"
+    "title": "Welche Musik haben Sie als Teenager geliebt?",
+    "text": "Wo haben Sie sie gehört – im Radio, beim Tanzen, auf den Platten eines Freundes?"
    },
    "it": {
     "title": "Che musica amavi da adolescente?",
@@ -828,15 +828,15 @@
   "t": {
    "ru": {
     "title": "Что вы помните о своей самой первой работе?",
-    "text": "Где вы работали? Что ты заработал? Каким был твой первый день?"
+    "text": "Где вы работали? Сколько вы зарабатывали? Каким был ваш первый день?"
    },
    "fr": {
     "title": "Que retenez-vous de votre tout premier emploi ?",
-    "text": "Où as-tu travaillé ? Qu'as-tu gagné ? Comment s’est passé votre premier jour ?"
+    "text": "Où travailliez-vous ? Combien gagniez-vous ? Comment s’est passé votre premier jour ?"
    },
    "de": {
     "title": "Welche Erinnerungen haben Sie an Ihren allerersten Job?",
-    "text": "Wo haben Sie gearbeitet? Was hast du verdient? Wie war dein erster Tag?"
+    "text": "Wo haben Sie gearbeitet? Was haben Sie verdient? Wie war Ihr erster Tag?"
    },
    "it": {
     "title": "Cosa ricordi del tuo primo lavoro?",
@@ -959,7 +959,7 @@
    },
    "de": {
     "title": "Was war Ihr erstes großes Abenteuer?",
-    "text": "Irgendwohin bist du gegangen, etwas hast du versucht, ein Risiko bist du eingegangen."
+    "text": "Ein Ort, an den Sie gingen, etwas, das Sie versuchten, ein Risiko, das Sie eingingen."
    },
    "it": {
     "title": "Qual è stata la tua prima grande avventura?",
@@ -1033,15 +1033,15 @@
   "t": {
    "ru": {
     "title": "Вы когда-нибудь переезжали в новый город или страну?",
-    "text": "Что ты принёс с собой? Что вас удивило, когда вы приехали?"
+    "text": "Что вы привезли с собой? Что вас удивило, когда вы приехали?"
    },
    "fr": {
     "title": "Avez-vous déjà déménagé dans une nouvelle ville ou un nouveau pays ?",
-    "text": "Qu'as-tu apporté avec toi ? Qu’est-ce qui vous a surpris à votre arrivée ?"
+    "text": "Qu’avez-vous apporté avec vous ? Qu’est-ce qui vous a surpris à votre arrivée ?"
    },
    "de": {
     "title": "Sind Sie schon einmal in eine neue Stadt oder ein neues Land gezogen?",
-    "text": "Was hast du mitgebracht? Was hat Sie bei Ihrer Ankunft überrascht?"
+    "text": "Was haben Sie mitgebracht? Was hat Sie bei Ihrer Ankunft überrascht?"
    },
    "it": {
     "title": "Ti sei mai trasferito in una nuova città o paese?",
@@ -1074,15 +1074,15 @@
   "t": {
    "ru": {
     "title": "Что вы носили, когда были молоды и хотели выглядеть лучше?",
-    "text": "Любимый наряд, прическа – что-то, что не одобряли твои родители."
+    "text": "Любимый наряд, причёска, что-то, чего не одобряли ваши родители."
    },
    "fr": {
     "title": "Que portiez-vous quand vous étiez jeune et que vous vouliez être à votre meilleur ?",
-    "text": "Une tenue préférée, une coiffure, quelque chose que tes parents n’approuvaient pas."
+    "text": "Une tenue préférée, une coiffure, quelque chose que vos parents n’approuvaient pas."
    },
    "de": {
-    "title": "Was hast du getragen, als du jung warst und gut aussehen wolltest?",
-    "text": "Ein Lieblingsoutfit, eine Frisur, etwas, was deinen Eltern nicht gefiel."
+    "title": "Was haben Sie getragen, als Sie jung waren und gut aussehen wollten?",
+    "text": "Ein Lieblingsoutfit, eine Frisur, etwas, was Ihren Eltern nicht gefiel."
    },
    "it": {
     "title": "Cosa indossavi quando eri giovane e volevi apparire al meglio?",
@@ -1245,7 +1245,7 @@
     "text": "Comment a-t-il commencé et qu’est-ce qui l’a fait perdurer ?"
    },
    "de": {
-    "title": "Welche Freundschaft ist dir am längsten geblieben?",
+    "title": "Welche Freundschaft ist Ihnen am längsten geblieben?",
     "text": "Wie hat es angefangen und was hat es am Laufen gehalten?"
    },
    "it": {
@@ -1402,7 +1402,7 @@
   "t": {
    "ru": {
     "title": "Какой самый лучший совет вам когда-либо давали?",
-    "text": "Кто дал это, и ты взял это?"
+    "text": "Кто дал этот совет? Вы ему последовали?"
    },
    "fr": {
     "title": "Quel est le meilleur conseil qu’on vous ait jamais donné ?",
@@ -1410,7 +1410,7 @@
    },
    "de": {
     "title": "Was ist der beste Rat, den Ihnen jemals jemand gegeben hat?",
-    "text": "Wer hat es gegeben und hast du es genommen?"
+    "text": "Von wem kam der Rat, und haben Sie ihn befolgt?"
    },
    "it": {
     "title": "Qual è il miglior consiglio che qualcuno ti abbia mai dato?",
@@ -1533,7 +1533,7 @@
    },
    "de": {
     "title": "Vor welcher Herausforderung standen Sie bei der Arbeit?",
-    "text": "Wie hast du es überstanden?"
+    "text": "Wie haben Sie es überstanden?"
    },
    "it": {
     "title": "Qual è stata la sfida che hai dovuto affrontare al lavoro?",
@@ -1570,11 +1570,11 @@
    },
    "fr": {
     "title": "Quels conseils donneriez-vous à quelqu’un qui débute dans votre métier ?",
-    "text": "Qu’aurais-tu aimé que quelqu’un te dise ?"
+    "text": "Qu’auriez-vous aimé que quelqu’un vous dise ?"
    },
    "de": {
     "title": "Welchen Rat würden Sie jemandem geben, der gerade in Ihrem Beruf anfängt?",
-    "text": "Was hätte dir am liebsten jemand gesagt?"
+    "text": "Was hätte Ihnen jemand sagen sollen?"
    },
    "it": {
     "title": "Che consigli daresti a qualcuno che inizia il tuo lavoro?",
@@ -1648,7 +1648,7 @@
   "t": {
    "ru": {
     "title": "Как для вас выглядел обычный рабочий день?",
-    "text": "С того момента, как ты проснулся, до момента, когда ты вернулся домой."
+    "text": "С того момента, как вы проснулись, и до возвращения домой."
    },
    "fr": {
     "title": "À quoi ressemblait pour vous une journée de travail ordinaire ?",
@@ -1738,7 +1738,7 @@
    },
    "de": {
     "title": "Wie haben Sie sich gefühlt, als ein großes Arbeitskapitel zu Ende ging?",
-    "text": "Was hast Du mit Deiner Zeit danach gemacht?"
+    "text": "Was haben Sie danach mit Ihrer Zeit gemacht?"
    },
    "it": {
     "title": "Come ti sei sentito quando un grande capitolo di lavoro si è concluso?",
@@ -1812,15 +1812,15 @@
   "t": {
    "ru": {
     "title": "Вы когда-нибудь жили в неожиданном месте?",
-    "text": "Как ты там оказался?"
+    "text": "Как вы там оказались?"
    },
    "fr": {
     "title": "Avez-vous déjà vécu dans un endroit inattendu ?",
-    "text": "Comment es-tu arrivé là ?"
+    "text": "Comment vous êtes-vous retrouvé là ?"
    },
    "de": {
     "title": "Haben Sie jemals an einem unerwarteten Ort gelebt?",
-    "text": "Wie bist du dort gelandet?"
+    "text": "Wie sind Sie dort gelandet?"
    },
    "it": {
     "title": "Hai mai vissuto in un posto inaspettato?",
@@ -1857,11 +1857,11 @@
    },
    "fr": {
     "title": "Quelle a été votre fête ou excursion d’une journée préférée ?",
-    "text": "Où es-tu allé et comment y es-tu arrivé ?"
+    "text": "Où êtes-vous allé, et par quel moyen ?"
    },
    "de": {
     "title": "Was war Ihr Lieblingsurlaub oder Tagesausflug?",
-    "text": "Wo bist du hingegangen und wie bist du dorthin gekommen?"
+    "text": "Wohin ging es, und wie kamen Sie dorthin?"
    },
    "it": {
     "title": "Qual è stata la vacanza o la gita di un giorno preferita?",
@@ -1934,7 +1934,7 @@
   "text": "What draws you back there?",
   "t": {
    "ru": {
-    "title": "Есть ли место, куда ты все еще думаешь вернуться?",
+    "title": "Есть ли место, куда вы мысленно возвращаетесь?",
     "text": "Что тянет вас туда?"
    },
    "fr": {
@@ -2099,15 +2099,15 @@
   "t": {
    "ru": {
     "title": "Какая музыка возвращает вас в определенное время?",
-    "text": "Где ты был и с кем ты был?"
+    "text": "Где вы были и с кем?"
    },
    "fr": {
     "title": "Quelle musique vous ramène directement à une époque particulière ?",
-    "text": "Où étais-tu et avec qui étais-tu ?"
+    "text": "Où étiez-vous, et avec qui ?"
    },
    "de": {
     "title": "Welche Musik versetzt Sie direkt in eine bestimmte Zeit zurück?",
-    "text": "Wo warst du und mit wem warst du zusammen?"
+    "text": "Wo waren Sie, und mit wem?"
    },
    "it": {
     "title": "Quale musica ti riporta direttamente a un momento particolare?",
@@ -2435,7 +2435,7 @@
    },
    "de": {
     "title": "Was haben Sie sich selbst beigebracht?",
-    "text": "Wie hast du es gelernt und machst du es immer noch?"
+    "text": "Wie haben Sie es gelernt, und machen Sie es noch?"
    },
    "it": {
     "title": "Qual è qualcosa che hai imparato a fare da solo?",
@@ -2591,15 +2591,15 @@
   "t": {
    "ru": {
     "title": "Есть ли рецепт, который вы знаете наизусть?",
-    "text": "Где ты этому научился? Расскажите нам об этом."
+    "text": "Где вы этому научились? Расскажите, как это делается."
    },
    "fr": {
     "title": "Y a-t-il une recette que vous connaissez par cœur ?",
-    "text": "Où l'as-tu appris ? Parlez-nous-en."
+    "text": "Où l’avez-vous appris ? Racontez-nous comment faire."
    },
    "de": {
     "title": "Gibt es ein Rezept, das Sie auswendig kennen?",
-    "text": "Wo hast du es gelernt? Erzählen Sie es uns."
+    "text": "Wo haben Sie es gelernt? Erzählen Sie, wie es geht."
    },
    "it": {
     "title": "C'è una ricetta che conosci a memoria?",
@@ -2681,7 +2681,7 @@
    },
    "de": {
     "title": "Welche Hobbys haben Ihnen am meisten Freude bereitet?",
-    "text": "Wie hast du angefangen?"
+    "text": "Wie haben Sie angefangen?"
    },
    "it": {
     "title": "Quali hobby ti hanno dato più gioia?",
@@ -2762,7 +2762,7 @@
     "text": "Y a-t-il un petit rituel que vous appréciez ?"
    },
    "de": {
-    "title": "Wie sieht dein Morgen heutzutage aus?",
+    "title": "Wie sieht Ihr Morgen heutzutage aus?",
     "text": "Gibt es ein kleines Ritual, das Ihnen Spaß macht?"
    },
    "it": {
@@ -2919,15 +2919,15 @@
   "t": {
    "ru": {
     "title": "Есть ли песня, которую вы всегда поете или напеваете?",
-    "text": "Где ты этому научился?"
+    "text": "Где вы этому научились?"
    },
    "fr": {
-    "title": "Y a-t-il une chanson que tu chantes ou fredonnes toujours ?",
-    "text": "Où l'as-tu appris ?"
+    "title": "Y a-t-il une chanson que vous chantez ou fredonnez toujours ?",
+    "text": "Où l’avez-vous appris ?"
    },
    "de": {
     "title": "Gibt es ein Lied, das Sie immer singen oder summen?",
-    "text": "Wo hast du es gelernt?"
+    "text": "Wo haben Sie es gelernt?"
    },
    "it": {
     "title": "C'è una canzone che canti o canticchi sempre?",
@@ -3008,7 +3008,7 @@
     "text": "Qu’est-ce qui fait d’un ami un bon ami ?"
    },
    "de": {
-    "title": "Was hast du über Freundschaft gelernt?",
+    "title": "Was haben Sie über Freundschaft gelernt?",
     "text": "Was macht einen Freund zu einem guten?"
    },
    "it": {
@@ -3049,7 +3049,7 @@
     "text": "Votre réponse a-t-elle changé au fil des années ?"
    },
    "de": {
-    "title": "Was bedeutet Glück für dich?",
+    "title": "Was bedeutet Glück für Sie?",
     "text": "Hat sich Ihre Antwort im Laufe der Jahre verändert?"
    },
    "it": {
@@ -3127,11 +3127,11 @@
     "text": "Что-то большое или что-то очень маленькое."
    },
    "fr": {
-    "title": "De quoi es-tu reconnaissant aujourd’hui ?",
+    "title": "De quoi êtes-vous reconnaissant aujourd’hui ?",
     "text": "Quelque chose de grand, ou quelque chose de très petit."
    },
    "de": {
-    "title": "Wofür bist du heute dankbar?",
+    "title": "Wofür sind Sie heute dankbar?",
     "text": "Etwas Großes oder etwas sehr Kleines."
    },
    "it": {
@@ -3250,7 +3250,7 @@
     "text": "Ваша семья, ваше сообщество, мир."
    },
    "fr": {
-    "title": "Que souhaites-tu aux personnes qui te succéderont ?",
+    "title": "Que souhaitez-vous à ceux qui viendront après vous ?",
     "text": "Votre famille, votre communauté, le monde."
    },
    "de": {
@@ -3295,7 +3295,7 @@
     "text": "Une histoire que vous aimez raconter, une personne, un souvenir."
    },
    "de": {
-    "title": "Was bringt dich immer zum Lachen?",
+    "title": "Was bringt Sie immer zum Lachen?",
     "text": "Eine Geschichte, die man gerne erzählt, eine Person, eine Erinnerung."
    },
    "it": {

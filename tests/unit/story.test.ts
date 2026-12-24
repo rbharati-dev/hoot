@@ -140,9 +140,8 @@ describe('questions', () => {
 describe('story words', () => {
   it('fills placeholders and uses the singular form for one', () => {
     const s = storyStrings('en');
-    expect(fmt(s, 'memoriesKept', { n: 1 })).toBe('1 memory preserved');
-    expect(fmt(s, 'memoriesKept', { n: 18 })).toBe('18 memories preserved');
-    expect(fmt(s, 'summary', { m: 32, d: '4 h 0 min' })).toBe('32 memories, 4 h 0 min of stories, a lifetime of experiences.');
+    expect(fmt(s, 'chapterCount', { n: 1 })).toBe('1 story');
+    expect(fmt(s, 'chapterCount', { n: 18 })).toBe('18 stories');
   });
   it('every language has every key (English fills any gap)', () => {
     for (const l of ['en', 'ru', 'fr', 'de', 'it', 'pt', 'es', 'hi', 'ne'] as const) expect(Object.keys(storyStrings(l)).sort()).toEqual(Object.keys(en).sort());
@@ -163,5 +162,30 @@ describe('recorder helpers', () => {
     expect(micProblem({ name: 'NotAllowedError' })).toBe('denied');
     expect(micProblem({ name: 'NotFoundError' })).toBe('no-mic');
     expect(micProblem({ name: 'NotReadableError' })).toBe('busy');
+  });
+});
+
+import { joinStories } from '../../src/lib/story/store';
+import type { StoryState } from '../../src/lib/story/types';
+
+describe('signing in with stories told as a guest', () => {
+  const st = (ids: string[], over: Partial<StoryState> = {}): StoryState => ({
+    memories: ids.map(id => ({ id, title: id }) as StoryState['memories'][number]),
+    chapters: [{ id: 'ch_a', title: 'A', order: 0, createdAt: 0, updatedAt: 0 }],
+    book: { updatedAt: 0 },
+    photos: {},
+    questions: {},
+    offLimits: [],
+    style: 'own_words',
+    ...over,
+  });
+  it('adds the guest stories to the account, once, and keeps the account chapters', () => {
+    const mine = st(['a', 'b'], { chapters: [{ id: 'ch_a', title: 'Renamed', order: 0, renamed: true, createdAt: 0, updatedAt: 9 }] });
+    const out = joinStories(mine, st(['b', 'c']));
+    expect(out.memories.map(m => m.id)).toEqual(['a', 'b', 'c']);
+    expect(out.chapters[0].title).toBe('Renamed');
+  });
+  it('a first sign-in simply takes the guest stories along', () => {
+    expect(joinStories(undefined, st(['x'])).memories).toHaveLength(1);
   });
 });

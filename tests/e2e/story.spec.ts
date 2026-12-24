@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { menu } from './nav';
 
 // The life-story journey with Chromium's built-in fake microphone (a real
 // MediaRecorder recording of a test tone, not a mocked interface).
@@ -41,21 +42,20 @@ test('a new visitor records a first story, hears it, saves it, and finds it in t
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Margaret');
   // The first question is the simplest one.
   await expect(page.getByRole('heading', { name: 'What is one of your earliest memories?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Tell my story' }).click();
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.rec-status')).toContainText('Recording');
-  await expect(page.getByText("We're listening. Take your time.")).toBeVisible();
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.locator('.rec-status')).toContainText('Paused');
   await page.getByRole('button', { name: 'Resume' }).click();
   await page.waitForTimeout(1200);
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
   // Listen back before saving.
-  await expect(page.getByRole('heading', { name: 'Listen to your recording' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Listen' })).toBeVisible();
   await expect(page.locator('.rec-part audio')).toHaveCount(1);
   // Nothing is "saved" until it really is.
   expect((await story(page)).files).toBe(0);
-  await page.getByRole('button', { name: 'Save my story' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved on this device.').first()).toBeVisible();
   const s = await story(page);
   expect(s.memories).toHaveLength(1);
@@ -71,21 +71,22 @@ test('a new visitor records a first story, hears it, saves it, and finds it in t
   await page.locator('#mp-story-edit').fill('I remember the smell of bread in my grandmother’s kitchen.');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.getByRole('button', { name: 'Approve for my book' }).click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Life Story' }).click();
-  await expect(page.getByRole('heading', { name: 'The Life of Margaret' })).toBeVisible();
-  await expect(page.getByText(/1 memory, \d+ sec of stories/)).toBeVisible();
-  await page.getByRole('tab', { name: 'Book' }).click();
+  await menu(page).getByRole('button', { name: 'My Story' }).click();
+  await expect(page.locator('.cloth')).toHaveText("Margaret's Story");
+  await expect(page.locator('.chapter-grid').getByRole('button', { name: /Beginnings/ })).toContainText('1');
+  await page.getByRole('button', { name: 'Read', exact: true }).click();
   await expect(page.locator('.book')).toContainText('the smell of bread');
 
   // Come back tomorrow: everything is still there.
   await page.reload();
-  await expect(page.getByText('1 memory preserved')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your recent memories' })).toBeVisible();
+  await menu(page).getByRole('button', { name: 'My Story' }).click();
+  await page.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect(page.locator('.book')).toContainText('the smell of bread');
 });
 
 test('cancelling a recording asks first, and leaves nothing behind', async ({ page }) => {
   await newVisitor(page);
-  await page.getByRole('button', { name: 'Tell my story' }).click();
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.rec-status')).toBeVisible();
   await page.waitForTimeout(1200);
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -94,14 +95,14 @@ test('cancelling a recording asks first, and leaves nothing behind', async ({ pa
   await expect(page.locator('.rec-status')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Throw it away' }).click();
-  await expect(page.getByRole('button', { name: 'Tell my story' })).toBeVisible(); // back home
+  await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeVisible(); // back home
   await expect.poll(async () => (await story(page)).memories.length).toBe(0);
   await expect.poll(async () => (await story(page)).pieces).toBe(0);
 });
 
 test('a recording interrupted by closing the page can be recovered', async ({ page }) => {
   await newVisitor(page);
-  await page.getByRole('button', { name: 'Tell my story' }).click();
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.rec-status')).toBeVisible();
   await page.waitForTimeout(3200); // pieces are saved every second
   page.on('dialog', d => void d.accept()); // the "leave page?" warning
@@ -116,10 +117,10 @@ test('a recording interrupted by closing the page can be recovered', async ({ pa
 
 test('people who would rather type can write a story, and edits keep earlier versions', async ({ page }) => {
   await newVisitor(page);
-  await page.getByRole('button', { name: "I'd rather write" }).click();
+  await page.getByRole('button', { name: 'Write' }).click();
   await page.getByLabel('Title (optional)').fill('Grandmother’s kitchen');
   await page.getByLabel('Your story').fill('She made bread every Saturday.');
-  await page.getByRole('button', { name: 'Save my story' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByLabel('Title')).toHaveValue('Grandmother’s kitchen');
   await page.getByRole('button', { name: 'Edit the story' }).click();
   await page.locator('#mp-story-edit').fill('She made rye bread every Saturday morning.');
@@ -131,12 +132,12 @@ test('people who would rather type can write a story, and edits keep earlier ver
 
 test('chapters can be renamed, reordered and hidden, and empty ones deleted', async ({ page }) => {
   await newVisitor(page);
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'My Life Story' }).click();
-  await page.getByRole('button', { name: 'Arrange chapters' }).click();
+  await menu(page).getByRole('button', { name: 'My Story' }).click();
+  await page.getByRole('button', { name: 'Edit chapters' }).click();
   const second = page.locator('.chapter-card').nth(1);
-  await expect(second).toContainText('Childhood and family');
+  await expect(second).toContainText('Childhood');
   await second.getByRole('button', { name: /Move up/ }).click();
-  await expect(page.locator('.chapter-card').first()).toContainText('Childhood and family');
+  await expect(page.locator('.chapter-card').first()).toContainText('Childhood');
   await page.locator('.chapter-card').first().getByRole('button', { name: 'Rename' }).click();
   await page.getByLabel('Rename').fill('Growing up in Winnipeg');
   await page.getByRole('button', { name: 'Save' }).click();
@@ -153,7 +154,7 @@ test('when the microphone is refused, the page explains how to allow it and offe
     navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' }));
   });
   await newVisitor(page);
-  await page.getByRole('button', { name: 'Tell my story' }).click();
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('not allowed to use the microphone');
   await page.getByRole('button', { name: 'Write it instead' }).click();
   await expect(page.getByLabel('Your story')).toBeVisible();
@@ -163,8 +164,30 @@ test('when the microphone is refused, the page explains how to allow it and offe
 test('the story pages fit a 375px phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await newVisitor(page);
-  for (const name of ['Today', 'My Life Story', 'Tell a Story', 'Discover']) {
-    await page.getByRole('navigation', { name: 'Hoot' }).getByRole('button', { name }).click();
+  for (const name of ['Today', 'My Story', 'Play', 'Explore']) {
+    await menu(page).getByRole('button', { name }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   }
+});
+
+test('on a shared computer, one person never sees the stories of another', async ({ page }) => {
+  // Two accounts and a guest have used this computer; nobody is signed in now.
+  await newVisitor(page);
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>(r => {
+      const q = indexedDB.open('hoot-story');
+      q.onsuccess = () => r(q.result);
+    });
+    const story = (id: string, title: string) => ({ memories: [{ id, title, chapterId: 'ch_childhood', datePrecision: 'unknown', status: 'review', visibility: 'private', approved: false, inBook: true, recordings: [], revisions: [{ id: 'r', text: title, style: 'written', source: 'user', createdAt: 1 }], photoIds: [], createdAt: 1, updatedAt: 1 }] });
+    await new Promise<void>(r => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(story('mem_aaaaaa', 'Anna only'), 'state:anna');
+      tx.objectStore('kv').put(story('mem_bbbbbb', 'Bill only'), 'state:bill');
+      tx.oncomplete = () => r();
+    });
+  });
+  await page.reload();
+  await menu(page).getByRole('button', { name: 'My Story' }).click();
+  await expect(page.locator('.chapter-grid')).toBeVisible();
+  await expect(page.locator('.tile-count')).toHaveCount(0);
 });

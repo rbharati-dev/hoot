@@ -1,3 +1,4 @@
+import { menu, openPage, openSettings } from './nav';
 import { expect, test, type Page } from '@playwright/test';
 
 // Accounts, support and payment placeholders.
@@ -52,7 +53,7 @@ async function visit(page: Page, seed: Seed = {}) {
 
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
 const local = (page: Page, key: string) => page.evaluate(k => localStorage.getItem(k), key);
-const settingsTab = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' });
+const settingsTab = (page: Page) => ({ click: () => openSettings(page) });
 const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
 async function openSignUp(page: Page) {
@@ -99,8 +100,8 @@ test.describe('Support the project', () => {
 
   test('it is on every page', async ({ page }) => {
     await visit(page);
-    for (const tab of ['Discover', 'Games', 'Help']) {
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: tab }).click();
+    for (const tab of ['My Story', 'Play', 'Explore']) {
+      await menu(page).getByRole('button', { name: tab }).click();
       await expect(page.locator('.foot').getByRole('button', { name: 'Support the project' })).toBeVisible();
     }
   });
@@ -125,16 +126,16 @@ test.describe('accounts not configured', () => {
     await settingsTab(page).click();
     await expect(page.locator('.acct-section')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Your account' })).toHaveCount(0);
-    await expect(page.locator('.foot')).toContainText('Hoot has no accounts and no ads');
+    await expect(page.locator('.settings')).toContainText('Hoot has no accounts and no ads');
     expect(errors).toEqual([]);
   });
 
-  test('the phone More sheet has no Account row, and onboarding has no account step', async ({ page }) => {
+  test('on a phone, Settings has no account section', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page);
-    await page.getByRole('button', { name: 'More' }).click();
-    await expect(dialog(page, 'More')).toBeVisible();
-    await expect(dialog(page, 'More').getByRole('button', { name: 'Account' })).toHaveCount(0);
+    await openSettings(page);
+    await expect(page.locator('.settings')).toBeVisible();
+    await expect(page.locator('.acct-section')).toHaveCount(0);
   });
 
   test('onboarding ends without an account offer', async ({ page }) => {
@@ -142,7 +143,7 @@ test.describe('accounts not configured', () => {
     await expect(page.getByRole('button', { name: 'I already have an account' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Canada' }).click();
     await page.getByRole('button', { name: 'Show my memories' }).click();
-    await expect(page.getByRole('button', { name: 'Tell my story' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Record' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Save your progress?' })).toHaveCount(0);
   });
 });
@@ -152,11 +153,10 @@ test.describe('accounts not configured', () => {
 test.describe('accounts', () => {
   test.skip(!ON, 'needs the Firebase emulator build');
 
-  test('entry points: top bar icon, Settings section, footer text', async ({ page }) => {
+  test('entry points: the menu and the Settings section', async ({ page }) => {
     const errors = await visit(page);
     const icon = page.getByRole('button', { name: 'Account', exact: true });
     await expect(icon).toBeVisible();
-    await expect(page.locator('.foot')).toContainText('Without an account');
     await icon.click();
     await expect(dialog(page, 'Sign in')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -631,8 +631,9 @@ test.describe('accounts', () => {
     await page.locator('.year-input').fill('1948');
     await page.getByRole('button', { name: 'Canada' }).click();
     await page.getByRole('button', { name: 'Show my memories' }).click();
-    await expect(page.getByRole('button', { name: 'Tell my story' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Record' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Save your progress?' })).toHaveCount(0);
+    await openPage(page, 'Memories');
     await page.getByRole('button', { name: "Start today's five" }).click();
     for (let n = 0; n < 7; n++) {
       if (await page.getByText('Come back tomorrow', { exact: false }).isVisible().catch(() => false)) break;
@@ -652,6 +653,53 @@ test.describe('accounts', () => {
     expect(JSON.parse((await local(page, 'hoot.profile'))!).born).toBe(1948);
     await settingsTab(page).click();
     await expect(page.locator('.acct-section')).toContainText('Your progress is saved');
+  });
+
+  test('on a shared computer, each person sees only their own life stories', async ({ page }) => {
+    await visit(page);
+    const signUp = async () => {
+      await openSignUp(page);
+      const sheet = dialog(page, 'Create account');
+      const who = { username: newName(), email: newEmail(), password: PASSWORD };
+      await fillSignUp(sheet, who);
+      await sheet.getByRole('button', { name: 'Create account' }).click();
+      await page.getByRole('button', { name: 'Continue' }).click();
+      return who;
+    };
+    const signOut = async () => {
+      await openSettings(page);
+      await page.locator('.acct-section').getByRole('button', { name: 'Sign out' }).click();
+      await dialog(page, 'Sign out').getByRole('button', { name: 'Sign out' }).click();
+      await page.getByRole('button', { name: 'Canada' }).click(); // back at the welcome screen
+      await page.getByRole('button', { name: 'Show my memories' }).click();
+    };
+    const stories = async () => {
+      await menu(page).getByRole('button', { name: 'My Story' }).click();
+      await expect(page.locator('.chapter-grid')).toBeVisible();
+      return page.locator('.tile-count');
+    };
+    // A guest writes a story, then makes an account: the story comes along.
+    await page.locator('.front-story').getByRole('button', { name: 'Write' }).click();
+    await page.getByLabel('Your story').fill('Only Anna should read this.');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    const anna = await signUp();
+    await expect(await stories()).toHaveCount(1);
+    await signOut();
+    await expect(await stories()).toHaveCount(0); // put away
+    // The next person at the same computer starts with nothing.
+    await signUp();
+    await expect(await stories()).toHaveCount(0);
+    await signOut();
+    // Anna comes back, and so does her story.
+    await openSettings(page);
+    await page.locator('.acct-section').getByRole('button', { name: 'Sign in' }).click();
+    const sheet = dialog(page, 'Sign in');
+    await sheet.getByLabel('Email').fill(anna.email);
+    await sheet.getByLabel('Password', { exact: true }).fill(anna.password);
+    await sheet.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('button', { name: 'Continue' }).click(); // "Welcome back"
+    await expect(page.locator('.acct-top.signed')).toBeVisible();
+    await expect(await stories()).toHaveCount(1);
   });
 
   test('Google: the button is there and starts the provider flow, and a failure is explained', async ({ page }) => {
@@ -697,11 +745,11 @@ test.describe('accounts', () => {
   test.describe('phone', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('Account lives in the More sheet; sheets never scroll sideways', async ({ page }) => {
+    test('Sign in is in Settings; sheets never scroll sideways', async ({ page }) => {
       const errors = await visit(page);
       await expect(page.locator('.acct-top')).toBeHidden();
-      await page.getByRole('button', { name: 'More' }).click();
-      await dialog(page, 'More').getByRole('button', { name: 'Account' }).click();
+      await openSettings(page);
+      await page.locator('.acct-section').getByRole('button', { name: 'Sign in' }).click();
       const sheet = dialog(page, 'Sign in');
       await expect(sheet).toBeVisible();
       await noSideScroll(page);
@@ -725,8 +773,7 @@ test.describe('accounts', () => {
 
     test('the signed-in Settings section fits a phone', async ({ page }) => {
       await visit(page);
-      await page.getByRole('button', { name: 'More' }).click();
-      await dialog(page, 'More').getByRole('button', { name: 'Settings' }).click();
+      await openSettings(page);
       await page.locator('.acct-section').getByRole('button', { name: 'Create account' }).click();
       const sheet = dialog(page, 'Create account');
       const who = { username: newName(), email: newEmail(), password: PASSWORD };

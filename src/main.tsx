@@ -13,6 +13,7 @@ import './styles/plus.css';
 import './styles/account.css';
 import './styles/tutorial.css';
 import './styles/story.css';
+import './styles/paper.css';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 

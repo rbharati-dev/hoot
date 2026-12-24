@@ -1,7 +1,7 @@
-// Photos for health tips: openly licensed (CC0 / CC BY / CC BY-SA / public
-// domain) pictures from Wikimedia Commons, at least 1800px wide, chosen by
-// hand per topic (public/photos/health/photos.json lists each one's author,
-// licence and source page). Each tip always gets the same photo.
+// Photos for health tips and story chapters. Every one is CC0 or public domain,
+// so no credit has to be shown (a unit test enforces this). photos.json still
+// records each one's author, licence and source page. Each tip always gets the
+// same photo.
 export interface HealthPhoto {
   f: string;
   by: string;
@@ -31,4 +31,4 @@ export function photoFor(library: Library, topic: string, id: string): HealthPho
   const pool = own.length >= 4 ? own : [...own, ...(library.borrow[topic] ?? []).flatMap(t => library.photos[t] ?? [])];
   return pool.length ? pool[hash(id) % pool.length] : null;
 }
-export const photoSrc = (p: HealthPhoto) => ({ src: `/photos/health/${p.f}-900.jpg`, srcSet: `/photos/health/${p.f}-900.jpg 900w, /photos/health/${p.f}.jpg 1800w` });
+export const photoSrc = (f: string) => ({ src: `/photos/health/${f}-900.jpg`, srcSet: `/photos/health/${f}-900.jpg 900w, /photos/health/${f}.jpg 1800w` });

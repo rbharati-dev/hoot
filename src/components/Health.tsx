@@ -70,11 +70,7 @@ export default function Health({ t, lang }: { t: Strings; lang: Lang }) {
   return (
     <div className="health">
       <div className="health-head">
-        <h1 className="with-icon">
-          <Icon name="health" size={32} />
-          {t.health}
-        </h1>
-        <p className="muted">{t.healthIntro}</p>
+        <h1>{t.health}</h1>
         <p className="health-disclaimer top">{t.healthDisclaimer}</p>
       </div>
 
@@ -106,7 +102,6 @@ export default function Health({ t, lang }: { t: Strings; lang: Lang }) {
         </button>
       </div>
 
-      <p className="muted small health-disclaimer">{t.healthDisclaimer}</p>
     </div>
   );
 }
@@ -124,7 +119,7 @@ function StoryCard({ story, t, lang, onNext }: { story: HealthStory; t: Strings;
       {img ? (
         <img className="health-photo" src={story.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImg(false)} onLoad={e => e.currentTarget.naturalWidth < 1200 && setImg(false)} />
       ) : (
-        <TopicPhoto topic={story.topic} id={story.id} t={t} />
+        <TopicPhoto topic={story.topic} id={story.id} />
       )}
       <div className="memory-body">
         <p className="meta">
@@ -158,7 +153,7 @@ function StoryCard({ story, t, lang, onNext }: { story: HealthStory; t: Strings;
   );
 }
 
-function TopicPhoto({ topic, id, t }: { topic: string; id: string; t: Strings }) {
+function TopicPhoto({ topic, id }: { topic: string; id: string }) {
   const [photo, setPhoto] = useState<HealthPhoto | null>(null);
   const [ok, setOk] = useState(true);
   useEffect(() => {
@@ -169,15 +164,10 @@ function TopicPhoto({ topic, id, t }: { topic: string; id: string; t: Strings })
     };
   }, [id, topic]);
   if (!photo || !ok) return null;
-  const src = photoSrc(photo);
+  const src = photoSrc(photo.f);
   return (
     <figure className="health-photo-wrap">
       <img className="health-photo" src={src.src} srcSet={src.srcSet} sizes="(min-width: 960px) 900px, 100vw" alt="" loading="lazy" onError={() => setOk(false)} />
-      <figcaption className="photo-credit">
-        <a href={photo.source} target="_blank" rel="noopener noreferrer">
-          {t.photo}: {photo.by} · {photo.license}
-        </a>
-      </figcaption>
     </figure>
   );
 }
@@ -185,7 +175,7 @@ function TopicPhoto({ topic, id, t }: { topic: string; id: string; t: Strings })
 function TipCard({ tip, t, lang, onNext }: { tip: HealthTip; t: Strings; lang: Lang; onNext: () => void }) {
   return (
     <article className="memory health-card health-tip" aria-live="polite">
-      <TopicPhoto topic={tip.topic} id={tip.id} t={t} />
+      <TopicPhoto topic={tip.topic} id={tip.id} />
       <div className="memory-body">
         <p className="meta">
           <span className="type">{t.healthTopics[tip.topic] ?? tip.topic}</span>

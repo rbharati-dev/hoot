@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openPage } from './nav';
 
 // Everything in Hoot is free: no daily round limits, no Upgrade sheet, every
 // month of the progress letter open, printing allowed.
@@ -20,7 +21,7 @@ async function setup(page: Page, extra: Record<string, unknown> = {}) {
   return errors;
 }
 
-const gamesTab = (page: Page) => page.getByRole('navigation').getByRole('button', { name: 'Games' });
+const gamesTab = (page: Page) => page.getByRole('navigation').getByRole('button', { name: 'Play' });
 const tile = (page: Page, name: string) => page.locator('.game-tile', { hasText: name });
 
 test('games can be played again and again on the same day', async ({ page }) => {
@@ -89,17 +90,16 @@ test('the progress letter counts what was played; earlier months and printing ar
 test('the progress page reads in the chosen language', async ({ page }) => {
   await setup(page, { 'hoot.settings': { lang: 'fr', textSize: 1, dark: false, sound: true } });
   await page.goto('/');
-  await page.getByRole('navigation').getByRole('button', { name: 'Jeux' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Jouer' }).click();
   await page.locator('.games-head-actions .btn').first().click();
   // Month name is French (e.g. "octobre 2026").
   await expect(page.locator('.month-title')).toHaveText(/janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre/i);
 });
 
-test('on a phone, My progress is in the More sheet', async ({ page }) => {
+test('on a phone, My progress is under Settings', async ({ page }) => {
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: 'My progress' }).click();
+  await openPage(page, 'Progress');
   await expect(page.getByRole('heading', { name: 'My progress' })).toBeVisible();
 });

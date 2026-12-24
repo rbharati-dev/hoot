@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAccount } from '../AccountProvider';
-import { useStory, useStoryLoaded } from '../../lib/story/store';
+import { setStoryOwner, storyOwner, useStory, useStoryLoaded } from '../../lib/story/store';
 import { syncStories } from '../../lib/story/cloud';
 import { pumpUploads, stopWatching } from '../../lib/story/process';
 
@@ -11,15 +11,20 @@ import { pumpUploads, stopWatching } from '../../lib/story/process';
  * Renders nothing.
  */
 export default function StoryCloud({ lang }: { lang: string }) {
-  const { account } = useAccount();
+  const { account, ready } = useAccount();
   const loaded = useStoryLoaded();
   const story = useStory();
   const uid = account?.uid ?? null;
   const timer = useRef<number | null>(null);
   const busy = useRef(false);
 
+  // Each person on a shared computer sees only their own stories.
   useEffect(() => {
-    if (!uid || !loaded) return;
+    if (ready) void setStoryOwner(uid);
+  }, [ready, uid]);
+
+  useEffect(() => {
+    if (!uid || !loaded || storyOwner() !== uid) return;
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(async () => {
       if (busy.current) return;

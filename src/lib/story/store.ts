@@ -2,7 +2,7 @@
 // operations. Components read it with useStory(); every change is saved at
 // once (no "save" step that can be forgotten).
 import { useSyncExternalStore } from 'react';
-import { fileDelete, kvGet, kvSet } from './idb';
+import { fileDelete, kvDelete, kvGet, kvKeys, kvSet } from './idb';
 import type { Book, Chapter, EditStyle, Memory, Photo, QuestionEvent, Recording, Revision, StoryState } from './types';
 
 /** The suggested chapters (titles come from the reader's language until renamed). */
@@ -22,12 +22,28 @@ export const PRESET_CHAPTERS = [
 ] as const;
 export type PresetChapter = (typeof PRESET_CHAPTERS)[number];
 
-const KEY = 'state';
+// Stories are kept apart for each person who uses this device: 'state' holds
+// the stories of someone who isn't signed in, 'state:<uid>' an account's.
+// Signing out puts an account's stories away (nothing is deleted: recordings
+// may exist only here); they come back when that person signs in again.
+const GUEST = 'state';
+export const storyKeyFor = (uid: string | null) => (uid ? `state:${uid}` : GUEST);
+/** Where stories were pushed from before they were kept apart per account. */
+const LEGACY_PUSHED = 'hoot.story.pushed';
+const localGet = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
 const now = () => Date.now();
 export const newId = (prefix: string) => `${prefix}_${now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 function freshState(): StoryState {
-  const t = now();
+  // Zero, not now: an untouched list must never look newer than one the person
+  // arranged on another device (see syncStories).
+  const t = 0;
   return {
     memories: [],
     chapters: PRESET_CHAPTERS.map((p, i) => ({ id: `ch_${p}`, title: '', preset: p, order: i, createdAt: t, updatedAt: t })),
@@ -39,6 +55,7 @@ function freshState(): StoryState {
   };
 }
 
+let owner: string | null = null;
 let state: StoryState = freshState();
 let loaded = false;
 let loading: Promise<void> | null = null;
@@ -51,9 +68,12 @@ let saveError: unknown = null;
 /** Load once from the device (call early; components show a skeleton until then). */
 export function loadStory(): Promise<void> {
   if (loaded) return Promise.resolve();
-  loading ??= kvGet<StoryState>(KEY)
+  // Whose stories to open before the sign-in check finishes: the account this
+  // device was last attached to (removed at sign-out).
+  loading ??= Promise.resolve((owner = localGet('hoot.sync.owner')))
+    .then(uid => openFor(uid, true))
     .then(s => {
-      if (s) state = migrate(s);
+      state = s;
       loaded = true;
       emit();
     })
@@ -71,12 +91,94 @@ function migrate(s: StoryState): StoryState {
   return { ...base, ...s, book: { ...base.book, ...s.book }, photos: s.photos ?? {}, questions: s.questions ?? {}, offLimits: s.offLimits ?? [], style: s.style ?? 'own_words' };
 }
 
+const isEmpty = (s: StoryState) => !s.memories.length && !Object.keys(s.photos).length && !Object.keys(s.questions).length && s.chapters.every(c => !c.updatedAt) && !s.book.updatedAt;
+
+/** What a guest told before signing in joins the account's stories. Pure. */
+export function joinStories(mine: StoryState | undefined, guest: StoryState): StoryState {
+  if (!mine || isEmpty(mine)) return guest;
+  const have = new Set(mine.memories.map(m => m.id));
+  return { ...mine, memories: [...mine.memories, ...guest.memories.filter(m => !have.has(m.id))], photos: { ...guest.photos, ...mine.photos }, questions: { ...guest.questions, ...mine.questions } };
+}
+
+/** Reads one person's stories; signing in also takes along what they told as a guest. */
+async function openFor(uid: string | null, atStart = false): Promise<StoryState> {
+  const own = await kvGet<StoryState>(storyKeyFor(uid));
+  if (!uid) return own ? migrate(own) : freshState();
+  const g = await kvGet<StoryState>(GUEST);
+  if (!g) return own ? migrate(own) : freshState();
+  const guest = migrate(g);
+  // Before stories were kept apart, an account's stories stayed in the guest
+  // place after sign-out. Those (already copied to some account) are never
+  // handed to a different one.
+  let synced: Record<string, number> = {};
+  if (!atStart || own) {
+    try {
+      synced = JSON.parse(localGet(LEGACY_PUSHED) ?? '{}') as Record<string, number>;
+    } catch {
+      /* ignore */
+    }
+  }
+  const others = guest.memories.filter(m => m.id in synced);
+  const joined = joinStories(own ? migrate(own) : undefined, others.length ? { ...freshState(), memories: guest.memories.filter(m => !(m.id in synced)) } : guest);
+  await kvSet(storyKeyFor(uid), joined);
+  if (others.length) await kvSet(GUEST, { ...guest, memories: others });
+  else await kvDelete(GUEST);
+  return joined;
+}
+
+/** Switches to the stories of whoever is signed in now (null: nobody). */
+let switching: Promise<void> = Promise.resolve();
+export function setStoryOwner(uid: string | null): Promise<void> {
+  switching = switching.then(async () => {
+    await loadStory();
+    if (uid === owner) return;
+    await saving;
+    try {
+      const next = await openFor(uid);
+      owner = uid;
+      state = next;
+    } catch {
+      // Storage unavailable: never leave one person's stories open for another.
+      owner = uid;
+      state = freshState();
+    }
+    emit();
+  });
+  return switching;
+}
+export const storyOwner = () => owner;
+
+/** Is this memory in someone else's stories on this device? */
+export async function belongsToSomeoneElse(memoryId: string): Promise<boolean> {
+  if (state.memories.some(m => m.id === memoryId)) return false;
+  for (const k of (await kvKeys().catch(() => [] as IDBValidKey[])) as string[]) {
+    if (!k.startsWith(GUEST) || k === storyKeyFor(owner)) continue;
+    const s = await kvGet<StoryState>(k).catch(() => undefined);
+    if (s?.memories.some(m => m.id === memoryId)) return true;
+  }
+  return false;
+}
+
+/** Erases one person's stories, recordings and photos from this device, for good. */
+export async function eraseStories(uid: string | null) {
+  await saving;
+  const s = uid === owner ? state : await kvGet<StoryState>(storyKeyFor(uid));
+  const files = s ? [...s.memories.flatMap(m => m.recordings.map(r => r.id)), ...Object.keys(s.photos)] : [];
+  await Promise.all(files.map(f => fileDelete(f).catch(() => undefined)));
+  await kvDelete(storyKeyFor(uid)).catch(() => undefined);
+  if (uid === owner) {
+    state = freshState();
+    emit();
+  }
+}
+
 function commit(next: StoryState) {
   state = next;
   emit();
   const snapshot = state;
+  const key = storyKeyFor(owner);
   saving = saving
-    .then(() => kvSet(KEY, snapshot))
+    .then(() => kvSet(key, snapshot))
     .then(() => (saveError = null))
     .catch(e => {
       saveError = e;
